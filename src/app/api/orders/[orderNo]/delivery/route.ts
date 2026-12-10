@@ -15,12 +15,19 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ orderNo: st
 
   try {
     await connectDB();
-    const order = await Order.findOne({
+    type DeliveryOrder = {
+      _id: unknown;
+      orderNo: string;
+      customer: { name: string };
+      items: unknown[];
+    };
+
+    const order = (await Order.findOne({
       orderNo,
       accessTokenHash: hashToken(token),
       paymentStatus: "PAID",
       orderStatus: "COMPLETED"
-    }).select("_id orderNo customer.name items").lean();
+    }).select("_id orderNo customer.name items").lean()) as unknown as DeliveryOrder | null;
 
     if (!order) {
       return NextResponse.json({ error: "Akses produk belum tersedia atau token tidak valid." }, { status: 404 });
