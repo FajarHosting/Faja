@@ -26,8 +26,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ orderNo: st
     const order = (await Order.findOne({
       orderNo,
       accessTokenHash: hashToken(token),
-      paymentStatus: "PAID",
-      orderStatus: "COMPLETED"
+      paymentStatus: "PAID"
     }).select("_id orderNo customer.name items").lean()) as unknown as DeliveryOrder | null;
 
     if (!order) {

@@ -8,5 +8,5 @@ export const productSchema = z.object({
 export const checkoutSchema = z.object({
  customer: z.object({ name: z.string().trim().min(2).max(100), email: z.string().email().max(150), whatsapp: z.string().max(25).optional() }),
  items: z.array(z.object({ productId: z.string().regex(/^[a-f\d]{24}$/i), quantity: z.number().int().min(1).max(5) })).min(1).max(10),
- paymentMethod: z.enum(["QRIS","BANK_TRANSFER"]), referralCode: z.string().max(40).optional(), notes: z.string().max(500).optional(), acceptedTerms: z.literal(true)
+ paymentMethod: z.enum(["QRIS","BANK_TRANSFER"]), deviceInfo: z.string().max(500).optional().default(""), referralCode: z.string().max(40).optional(), notes: z.string().max(500).optional(), acceptedTerms: z.literal(true)
 });

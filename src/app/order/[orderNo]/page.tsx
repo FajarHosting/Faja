@@ -25,13 +25,16 @@ export default function TrackOrder({ params }: { params: Promise<{ orderNo: stri
   useEffect(() => {
     params.then(({ orderNo: value }) => {
       setOrderNo(value);
-      setToken(sessionStorage.getItem(`fajar-order-token:${value}`) || "");
+      const key = `fajar-order-token:${value}`;
+      const saved = localStorage.getItem(key) || sessionStorage.getItem(key) || "";
+      if (saved) localStorage.setItem(key, saved);
+      setToken(saved);
     });
   }, [params]);
 
   const load = useCallback(async () => {
     if (!token || !orderNo) {
-      setError("Token akses tidak ditemukan di sesi browser ini. Gunakan token dari perangkat saat checkout atau hubungi admin.");
+      setError("Data akses pesanan tidak ditemukan di browser ini. Buka kembali halaman checkout dari perangkat yang digunakan saat membeli atau hubungi admin.");
       return;
     }
     setBusy(true);
@@ -42,7 +45,7 @@ export default function TrackOrder({ params }: { params: Promise<{ orderNo: stri
       if (!response.ok) throw new Error(result.error || "Gagal memuat pesanan.");
       setData(result.order);
       setError("");
-      if (result.order.orderStatus === "COMPLETED" && result.order.paymentStatus === "PAID") {
+      if (result.order.paymentStatus === "PAID") {
         const deliveryResponse = await fetch(`/api/orders/${encodeURIComponent(orderNo)}/delivery`, { headers });
         const delivery = await deliveryResponse.json();
         if (deliveryResponse.ok) setCredentials(delivery.credentials || []);
@@ -64,7 +67,7 @@ export default function TrackOrder({ params }: { params: Promise<{ orderNo: stri
       <div className="mt-8 rounded-3xl border border-white/10 bg-[#0d1523] p-7">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10 text-blue-300"><PackageCheck/></div>
         <h1 className="mt-5 text-2xl font-black">Lacak pesanan</h1>
-        <p className="mt-2 text-xs leading-6 text-slate-500">Akses pesanan dilindungi token rahasia yang disimpan di sesi browser saat checkout. Token tidak dikirim melalui URL.</p>
+        <p className="mt-2 text-xs leading-6 text-slate-500">Akses pesanan dilindungi token rahasia yang disimpan secara lokal di browser perangkat saat checkout. Token tidak dikirim melalui URL.</p>
         {!token && <p className="mt-5 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-xs leading-6 text-amber-100">Sesi akses tidak ditemukan. Jika browser atau sesi sebelumnya sudah ditutup, hubungi admin melalui WhatsApp dan siapkan nomor order untuk proses bantuan.</p>}
         <button onClick={load} disabled={busy || !token} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-bold disabled:opacity-40">
           <RefreshCw size={15}/>{busy ? "Memuat..." : "Perbarui status pesanan"}
@@ -83,13 +86,13 @@ export default function TrackOrder({ params }: { params: Promise<{ orderNo: stri
             </div>
             <p className="mt-5 border-t border-white/10 pt-4 text-right text-lg font-black">Rp {Number(data.total).toLocaleString("id-ID")}</p>
           </div>
-          {data.orderStatus === "COMPLETED" && data.paymentStatus === "PAID" && <section className="mt-5 rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-5">
+          {data.paymentStatus === "PAID" && <section className="mt-5 rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] p-5">
             <h2 className="font-bold text-emerald-200">Produk digital tersedia</h2>
             {credentials.length ? credentials.map((item, index) => <div key={index} className="mt-4 rounded-xl border border-white/10 bg-black/20 p-4">
               <p className="text-xs font-bold text-slate-300">{item.productName}</p>
               <pre className="mt-3 whitespace-pre-wrap break-all text-xs text-white">{item.credential}</pre>
               <button onClick={() => navigator.clipboard.writeText(item.credential)} className="mt-3 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold">Salin akses</button>
-            </div>) : <p className="mt-3 text-xs leading-6 text-slate-400">Belum ada kredensial otomatis yang terhubung. Hubungi customer service untuk bantuan pengiriman.</p>}
+            </div>) : <p className="mt-3 text-xs leading-6 text-slate-400">Pembayaran sudah diterima. Akses digital sedang disiapkan atau produk ini dikirim manual oleh admin.</p>}
           </section>}
         </>}
       </div>

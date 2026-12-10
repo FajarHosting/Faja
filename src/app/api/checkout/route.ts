@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
         }
         const now = new Date();
         const [order] = await Order.create([{
-          orderNo, accessTokenHash: hashToken(accessToken), customer: data.customer, items,
+          orderNo, accessTokenHash: hashToken(accessToken), customer: data.customer, deviceInfo: data.deviceInfo || "", items,
           subtotal, total: subtotal, paymentMethod: data.paymentMethod, paymentStatus: "WAITING_PAYMENT",
           orderStatus: "WAITING_PAYMENT", referralCode: validReferral, worker: workerId,
           expiresAt: new Date(now.getTime() + methodConfig.expirationMinutes * 60 * 1000), notes: data.notes

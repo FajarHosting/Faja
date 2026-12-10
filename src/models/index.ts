@@ -32,6 +32,7 @@ const OrderSchema = new Schema({
   orderNo: { type: String, required: true, unique: true, index: true },
   accessTokenHash: { type: String, required: true, select: false },
   customer: { name: { type: String, required: true }, email: { type: String, required: true }, whatsapp: String },
+  deviceInfo: { type: String, maxlength: 500, default: "" },
   items: [{ product: { type: Schema.Types.ObjectId, ref: "Product" }, name: String, unitPrice: Number, quantity: Number, lineTotal: Number }],
   subtotal: { type: Number, required: true }, discount: { type: Number, default: 0 }, total: { type: Number, required: true },
   paymentMethod: { type: String, enum: ["QRIS","BANK_TRANSFER"], required: true },
