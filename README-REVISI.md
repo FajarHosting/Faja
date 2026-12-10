@@ -48,3 +48,11 @@ Paket ini telah diperiksa struktur ZIP-nya. Build Next.js belum dapat dijalankan
 ## Batasan yang perlu diketahui
 - Stok saat ini dipisahkan per record akun, tetapi model katalog belum memiliki entitas varian dengan harga/stok terpisah. Jangan menganggap variasi seperti 1 bulan/3 bulan sebagai stok terpisah sebelum fitur varian ditambahkan secara menyeluruh ke katalog, checkout, reservasi, dan pengiriman.
 - Build belum berhasil diverifikasi di lingkungan ini karena `npm install` tidak selesai dalam batas waktu. Jalankan pemeriksaan build sebelum deploy dan uji preview bukti di staging.
+
+
+## UX refinement update
+- Navigasi bawah storefront kini menyediakan akses langsung ke Riwayat Pesanan.
+- Checkout pada layar ponsel tampil sebagai bottom sheet yang dapat discroll, dengan ringkasan dan total tetap jelas.
+- Portal pekerja mendapat navigasi cepat untuk dashboard, penarikan, dan pesanan referral.
+- Penyempurnaan CSS global untuk input mobile (mencegah auto-zoom iOS), fokus aksesibilitas, reduced-motion, dan safe-area.
+- Tidak ada perubahan pada skema database atau aturan pembayaran/stok pada pembaruan UI ini.
