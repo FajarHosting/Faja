@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Copy, Link2, Plus, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, Copy, Plus, RefreshCw, ShieldCheck, Users } from "lucide-react";
 type Worker={id:string;name:string;email:string;username:string;active:boolean;referralCode:string|null};
 export default function WorkersPage(){
  const [workers,setWorkers]=useState<Worker[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[message,setMessage]=useState("");
