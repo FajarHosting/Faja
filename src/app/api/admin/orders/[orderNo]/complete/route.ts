@@ -23,7 +23,7 @@ export async function POST(_req: NextRequest, ctx: { params: Promise<{ orderNo: 
         await order.save({ session });
 
         if (order.worker) {
-          const setting = await StoreSettings.findOne({ key: "worker_commission_percent" }).session(session).lean();
+          const setting = await StoreSettings.findOne({ key: "worker_commission_percent" }).session(session).lean().exec() as { value?: unknown } | null;
           const configuredRate = Number(setting?.value ?? 10);
           const rate = Number.isFinite(configuredRate) ? Math.min(50, Math.max(0, configuredRate)) : 10;
           const amount = Math.floor(Number(order.total) * rate / 100);
