@@ -8,8 +8,30 @@ export default function MyOrders(){
  async function load(){
   setLoading(true);const entries:Entry[]=[];
   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith("fajar-order-token:"))continue;const orderNo=key.slice("fajar-order-token:".length),token=localStorage.getItem(key)||"";if(orderNo&&token)entries.push({orderNo,token});}
-  const results=await Promise.all(entries.map(async entry=>{try{const r=await fetch(`/api/orders/${encodeURIComponent(entry.orderNo)}`,{headers:{Authorization:`Bearer ${entry.token}`},cache:"no-store"});if(!r.ok)return null;const d=await r.json();return {...entry,status:d.order.paymentStatus,total:d.order.total,createdAt:d.order.createdAt};}catch{return null;}}));
-  setItems(results.filter((x):x is Entry=>Boolean(x)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))));setLoading(false);
+  const results: Array<Entry | null> = await Promise.all(entries.map(async (entry): Promise<Entry | null> => {
+   try {
+    const r = await fetch(`/api/orders/${encodeURIComponent(entry.orderNo)}`, {
+     headers: { Authorization: `Bearer ${entry.token}` },
+     cache: "no-store"
+    });
+    if (!r.ok) return null;
+    const d: { order?: { paymentStatus?: string; total?: number; createdAt?: string } } = await r.json();
+    if (!d.order) return null;
+    return {
+     orderNo: entry.orderNo,
+     token: entry.token,
+     status: d.order.paymentStatus,
+     total: d.order.total,
+     createdAt: d.order.createdAt
+    };
+   } catch {
+    return null;
+   }
+  }));
+  const validResults: Entry[] = results.filter((entry): entry is Entry => entry !== null);
+  validResults.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  setItems(validResults);
+  setLoading(false);
  }
  useEffect(()=>{void load();},[]);
  const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n||0);
