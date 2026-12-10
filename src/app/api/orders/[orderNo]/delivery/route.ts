@@ -5,6 +5,12 @@ import { AccountInventory, AuditLog, Order } from "@/models";
 import { hashToken } from "@/lib/security";
 
 export const runtime = "nodejs";
+type DeliveryInventory = {
+  iv: string;
+  authTag: string;
+  encryptedCredential: string;
+  product?: { name?: string } | null;
+};
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ orderNo: string }> }) {
   const { orderNo } = await ctx.params;
@@ -37,7 +43,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ orderNo: st
       .populate({ path: "product", select: "name" })
       .lean();
 
-    const credentials = inventory.map((item: any) => {
+    const credentials = inventory.map((item) => {
       const decipher = createDecipheriv("aes-256-gcm", Buffer.from(rawKey, "hex"), Buffer.from(item.iv, "hex"));
       decipher.setAuthTag(Buffer.from(item.authTag, "hex"));
       const plain = Buffer.concat([

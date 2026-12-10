@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Clock, PackageCheck, RefreshCw, ShieldCheck } from "lucide-react";
 
 type OrderData = {
@@ -28,7 +29,7 @@ export default function TrackOrder({ params }: { params: Promise<{ orderNo: stri
     });
   }, [params]);
 
-  async function load() {
+  const load = useCallback(async () => {
     if (!token || !orderNo) {
       setError("Token akses tidak ditemukan di sesi browser ini. Gunakan token dari perangkat saat checkout atau hubungi admin.");
       return;
@@ -51,17 +52,15 @@ export default function TrackOrder({ params }: { params: Promise<{ orderNo: stri
     } finally {
       setBusy(false);
     }
-  }
+  }, [orderNo, token]);
 
   useEffect(() => {
     if (orderNo && token) void load();
-  // Load once when route and session token are available.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderNo, token]);
+  }, [orderNo, token, load]);
 
   return <main className="min-h-screen bg-[#070b14] px-5 py-12 text-white">
     <div className="mx-auto max-w-2xl">
-      <a href="/" className="inline-flex items-center gap-2 text-xs text-slate-500"><ArrowLeft size={14}/> Storefront</a>
+      <Link href="/" className="inline-flex items-center gap-2 text-xs text-slate-500"><ArrowLeft size={14}/> Storefront</Link>
       <div className="mt-8 rounded-3xl border border-white/10 bg-[#0d1523] p-7">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10 text-blue-300"><PackageCheck/></div>
         <h1 className="mt-5 text-2xl font-black">Lacak pesanan</h1>

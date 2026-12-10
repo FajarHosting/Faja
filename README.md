@@ -119,3 +119,47 @@ Jika file itu pernah di-push ke remote, segera:
 - Pastikan `.env.example` tetap berisi placeholder, bukan nilai asli.
 
 Jangan menjalankan bootstrap atau pengujian destruktif terhadap database production. Validasi koneksi, index, transaksi, dan checkout terlebih dahulu pada database staging/cluster yang sama-sama mendukung replica set.
+
+
+## Repository secret incident checklist
+
+The uploaded archive contained a `.env` file. This recovery copy removes that file and includes only `.env.example`. The archive does not contain `.git`, so Git tracking/history cannot be inspected or rewritten from this ZIP. The repository owner must run these commands in the actual clone:
+
+```bash
+git ls-files .env .env.local
+git rm --cached --ignore-unmatch .env .env.local
+git add .gitignore .env.example
+git commit -m "Remove environment secrets from tracking"
+```
+
+If `.env` was ever pushed to a remote, removing it from the latest commit is not enough. Rotate affected credentials first. To purge history, coordinate a `git filter-repo` rewrite and force-push with all collaborators; this rewrites commit IDs and requires everyone to re-clone or carefully reset. Do not paste secret values into issue reports or logs.
+
+Required Vercel runtime variables:
+- `MONGODB_URI`
+- `SESSION_SECRET`
+- `APP_URL`
+- `ACCOUNT_ENCRYPTION_KEY`
+- `PAYMENT_PROOF_MAX_BYTES` (optional; default 5 MiB)
+
+No secret is required during static compilation by design; routes read secrets at runtime. Configure Preview and Production separately. Preview should use a staging database, not the live store database.
+
+`ACCOUNT_ENCRYPTION_KEY` rotation is a data migration, not a routine secret refresh. Keep the old key available to a controlled migration process, decrypt and re-encrypt each inventory credential, verify decryption with the new key, then switch runtime configuration. Never replace the key before a verified migration.
+
+
+## Build recovery note (2026-12-10)
+
+The source was updated to replace explicit `any` annotations with DTO/interface types in the reported storefront, admin, and delivery areas, and internal route navigation uses `next/link`. Obvious unused imports in the storefront and product page were removed.
+
+A `package-lock.json` could not be generated in this environment: the online package-lock generation timed out while resolving the npm registry, and offline generation failed with `ENOTCACHED`. Do not hand-author a fake lockfile. In GitHub Codespaces, run:
+
+```bash
+npm install --no-audit --no-fund
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+```
+
+`npm ci` requires a committed lockfile. The local typecheck attempt could parse the edited TS/TSX files after syntax fixes, but could not complete semantic validation because dependencies and Node type declarations were not installed. ESLint and Next.js build could not run because their executables were absent. A successful Vercel deployment has not been verified.
+
+The supplied ZIP has no `.git` metadata, so this recovery cannot inspect or modify the repository index/history. In the actual GitHub Codespace, check tracking with `git ls-files .env .env.local`; if listed, untrack them using `git rm --cached --ignore-unmatch .env .env.local` and commit. If secrets were pushed, rotate them and coordinate a history rewrite (`git filter-repo` followed by force-push) with collaborators.
