@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect,useMemo,useState } from "react";
 import { ArrowRight,Check,ChevronDown,Clock,Copy,Headphones,LockKeyhole,Minus,Plus,Search,ShieldCheck,ShoppingBag,Sparkles,X } from "lucide-react";
 type Product={id:string;name:string;category:string;description:string;price:number;imageUrl:string;stock:number;featured:boolean};
-type Method={code:"QRIS"|"BANK_TRANSFER";label:string;instructions:string;bankName?:string;accountName?:string;accountNumber?:string;expirationMinutes:number};
+type Method={code:"QRIS"|"BANK_TRANSFER";label:string;instructions:string;bankName?:string;accountName?:string;accountNumber?:string;isDefault?:boolean;expirationMinutes:number};
 type CartItem={product:Product;quantity:number};
 type Customer={name:string;email:string;whatsapp:string};
 type CustomerField={key:keyof Customer;label:string;type:"text"|"email"|"tel"};
