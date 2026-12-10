@@ -14,5 +14,16 @@ export async function POST(req: NextRequest) {
   await setAdminSession(String(user._id));
   await AuditLog.create({ actor: user._id, actorRole: "ADMIN", action: "ADMIN_LOGIN", targetType: "User", targetId: String(user._id) });
   return NextResponse.json({ ok: true, redirect: "/admin/dashboard" });
- } catch { return NextResponse.json({ error: "Login sementara tidak tersedia." }, { status: 503 }); }
+ } catch (error) {
+  // Catat penyebab kegagalan di Vercel Runtime Logs tanpa mencatat kredensial.
+  const errorName = error instanceof Error ? error.name : "UnknownError";
+  const rawMessage = error instanceof Error ? error.message : "Unknown error";
+  const safeMessage = rawMessage.replace(/mongodb(?:\+srv)?:\/\/[^\s]+/gi, "[REDACTED_MONGODB_URI]");
+  console.error("[ADMIN_LOGIN_ERROR]", { name: errorName, message: safeMessage });
+
+  return NextResponse.json(
+    { error: "Login sementara tidak tersedia." },
+    { status: 503 }
+  );
+ }
 }
