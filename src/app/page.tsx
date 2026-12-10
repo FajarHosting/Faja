@@ -21,6 +21,9 @@ export default function Home(){
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(""),[category,setCategory]=useState("Semua");
  const [cart,setCart]=useState<CartItem[]>([]),[cartOpen,setCartOpen]=useState(false),[checkout,setCheckout]=useState(false);
  const [customer,setCustomer]=useState<Customer>({name:"",email:"",whatsapp:""}),[method,setMethod]=useState<"QRIS"|"BANK_TRANSFER">("QRIS"),[accepted,setAccepted]=useState(false);
+ function updateCustomer<K extends keyof Customer>(key:K,value:Customer[K]){
+  setCustomer(current=>({...current,[key]:value}));
+ }
  const [order,setOrder]=useState<CheckoutOrder|null>(null),[proof,setProof]=useState<File|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
  useEffect(()=>{setReferralCode(new URLSearchParams(window.location.search).get("ref")||"");Promise.all([fetch("/api/products").then(r=>r.json()),fetch("/api/payment-methods").then(r=>r.json())]).then(([p,m])=>{setProducts(p.products||[]);setMethods(m.methods||[]);setMethod(m.methods?.find((x:Method)=>x.isDefault)?.code||m.methods?.[0]?.code||"QRIS")}).catch(()=>setNotice("Katalog belum dapat dimuat. Coba muat ulang halaman." )).finally(()=>setLoading(false));},[]);
  const categories=["Semua",...Array.from(new Set(products.map(p=>p.category)))];

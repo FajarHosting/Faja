@@ -210,3 +210,12 @@ npm run build
 ```
 
 The source-only scan after the targeted fixes found no explicit `any` annotations and no `eslint-disable` directives. The full TypeScript, ESLint, and Next.js production checks remain unverified because the ZIP has no installed dependencies and registry access timed out. A Vercel deployment is not claimed as successful.
+
+
+## Vercel build follow-up (a5124b8)
+
+The latest Vercel log reported two source issues:
+- `src/app/admin/dashboard/page.tsx`: the empty-object fallback for `stats` caused TypeScript to infer `{}`. It now uses an explicitly typed `DashboardStats` fallback with zero values.
+- `src/app/page.tsx`: `setCustomer` was unused because the `updateCustomer` helper was missing from the deployed source. The helper has been added and updates one typed `keyof Customer` field while preserving the other customer fields.
+
+`.env.example` is supplied with blank placeholders. The `.env` file from the uploaded archive was excluded from this recovery ZIP. The uploaded archive did not include `package-lock.json`; lockfile generation could not complete because npm registry resolution timed out in this environment. Therefore `npm ci`, `npm run typecheck`, `npm run lint`, and `npm run build` have not been verified here. Run them in Codespaces after npm registry access is available.
