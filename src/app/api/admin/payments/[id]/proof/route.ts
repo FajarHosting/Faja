@@ -58,7 +58,12 @@ export async function GET(
       ? payment.proof.mimeType as string
       : "application/octet-stream";
 
-    return new NextResponse(bytes, {
+    // Copy into a fresh Uint8Array backed by a plain ArrayBuffer.
+    // This avoids the Buffer<ArrayBufferLike> vs BodyInit type mismatch.
+    const responseBody = new Uint8Array(bytes.length);
+    responseBody.set(bytes);
+
+    return new NextResponse(responseBody.buffer, {
       headers: {
         "Content-Type": mimeType,
         "Content-Length": String(bytes.length),
