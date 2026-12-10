@@ -1,3 +1,4 @@
+import "@/lib/env";
 import mongoose from "mongoose";
 type Cache = { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null };
 const g = globalThis as typeof globalThis & { mongooseCache?: Cache };

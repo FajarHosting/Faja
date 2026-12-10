@@ -9,4 +9,5 @@ out/
 coverage/
 .vercel/
 *.tsbuildinfo
+!.env
 runtime.env

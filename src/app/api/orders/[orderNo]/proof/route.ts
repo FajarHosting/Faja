@@ -1,3 +1,4 @@
+import "@/lib/env";
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Order, Payment, AuditLog } from "@/models";

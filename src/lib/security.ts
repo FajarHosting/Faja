@@ -1,3 +1,4 @@
+import "@/lib/env";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { User } from "@/models";

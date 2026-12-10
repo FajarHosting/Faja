@@ -1,3 +1,4 @@
+import "@/lib/env";
 import { NextRequest, NextResponse } from "next/server";
 import { createDecipheriv } from "node:crypto";
 import { connectDB } from "@/lib/db";
