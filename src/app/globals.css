@@ -7,3 +7,11 @@ body{margin:0;background:#070b14;color:#fff;font-family:Arial,Helvetica,sans-ser
 button,input,textarea,select{font:inherit}
 button,a{ -webkit-tap-highlight-color:transparent }
 ::selection{background:rgba(59,130,246,.35);color:white}
+
+/* App-like responsive polish */
+:root{--faja-blue:#2563eb;--faja-panel:#0d1523}
+body{min-height:100dvh;background:radial-gradient(ellipse at 80% 0%,rgba(37,99,235,.09),transparent 38%),#070b14}
+input,textarea,select{color-scheme:dark}
+button,a{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
+@media(max-width:767px){body{padding-bottom:env(safe-area-inset-bottom)}main{overflow-x:clip}}

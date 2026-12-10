@@ -1,0 +1,4 @@
+"use client";
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
+export default function WhatsAppFloat(){const [pos,setPos]=useState({x:0,y:0});const [drag,setDrag]=useState(false);return <a href="https://wa.me/6285600753349" target="_blank" rel="noreferrer" aria-label="Hubungi admin WhatsApp" onPointerDown={e=>{setDrag(true);(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(drag)setPos(p=>({x:Math.max(-window.innerWidth+90,Math.min(0,p.x+e.movementX)),y:Math.max(-window.innerHeight+100,Math.min(0,p.y+e.movementY))}))}} onPointerUp={()=>setDrag(false)} style={{transform:`translate(${pos.x}px,${pos.y}px)`,touchAction:"none"}} className="fixed bottom-6 right-5 z-[90] grid h-14 w-14 place-items-center rounded-full border-2 border-white/20 bg-[#20c66b] text-white shadow-[0_12px_40px_rgba(32,198,107,.4)]"><MessageCircle size={26}/></a>}
