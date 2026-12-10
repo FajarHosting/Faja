@@ -2,14 +2,11 @@ node_modules
 .next
 out
 .env
-.env.local
-.env.*.local
-.vercel
+.env.*
+!.env.example
 *.log
 .DS_Store
 coverage
-.env.*
-!.env.example
 runtime.env
 node_modules/
 .vercel/

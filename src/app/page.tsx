@@ -1,246 +1,52 @@
 "use client";
-
 import Image from "next/image";
-import { useMemo, useState } from "react";
-import {
-  Search, ShoppingBag, Menu, X, ArrowRight, ShieldCheck,
-  Zap, Headset, ChevronRight, Gamepad2, Brain, Palette, Clapperboard,
-  QrCode, Copy, Check
-} from "lucide-react";
-
-type Product = {
-  id: number;
-  name: string;
-  category: string;
-  description: string;
-  price: number;
-  stock: number;
-  icon: typeof Brain;
-};
-
-const products: Product[] = [
-  { id: 1, name: "Streaming Premium", category: "Streaming", description: "Akses hiburan digital premium.", price: 25000, stock: 12, icon: Clapperboard },
-  { id: 2, name: "AI & Productivity Premium", category: "AI & Productivity", description: "Akses alat produktivitas digital.", price: 35000, stock: 8, icon: Brain },
-  { id: 3, name: "Design Premium", category: "Design", description: "Akses fitur desain premium.", price: 15000, stock: 20, icon: Palette },
-  { id: 4, name: "Gaming Premium", category: "Gaming", description: "Produk dan akses digital gaming.", price: 45000, stock: 5, icon: Gamepad2 }
-];
-
-const categories = ["Semua", "Streaming", "AI & Productivity", "Design", "Gaming"];
-const money = (amount: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency", currency: "IDR", maximumFractionDigits: 0
-  }).format(amount);
-
-export default function Home() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("Semua");
-  const [cart, setCart] = useState<number[]>([]);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const filtered = useMemo(
-    () => products.filter((p) =>
-      p.name.toLowerCase().includes(search.toLowerCase()) &&
-      (category === "Semua" || p.category === category)
-    ),
-    [search, category]
-  );
-
-  const total = cart.reduce((sum, id) => {
-    const product = products.find((p) => p.id === id);
-    return sum + (product?.price ?? 0);
-  }, 0);
-
-  async function copyTotal() {
-    await navigator.clipboard.writeText(String(total));
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  }
-
-  return (
-    <main className="min-h-screen bg-[#080d19] text-white">
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#080d19]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <a href="#" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 font-black">F</div>
-            <div>
-              <h1 className="text-lg font-black tracking-wider">FAJAR<span className="text-blue-500"> STORE</span></h1>
-              <p className="text-[9px] tracking-[3px] text-slate-500">DIGITAL PREMIUM STORE</p>
-            </div>
-          </a>
-          <div className="hidden items-center gap-7 text-sm text-slate-400 md:flex">
-            <a href="#" className="text-white">Home</a>
-            <a href="#products" className="hover:text-blue-400">Produk Digital</a>
-            <a href="#payment" className="hover:text-blue-400">Pembayaran QRIS</a>
-            <a href="#footer" className="hover:text-blue-400">Bantuan</a>
-          </div>
-          <div className="flex items-center gap-3">
-            <a href="#cart" className="relative rounded-xl border border-white/10 p-3 hover:bg-white/5" aria-label="Keranjang">
-              <ShoppingBag size={19} />
-              {cart.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-xs">{cart.length}</span>}
-            </a>
-            <button onClick={() => setMenuOpen(!menuOpen)} className="rounded-xl border border-white/10 p-3 md:hidden" aria-label="Menu">
-              {menuOpen ? <X size={19} /> : <Menu size={19} />}
-            </button>
-            <a href="#products" className="hidden rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold hover:bg-blue-500 sm:block">Lihat Produk</a>
-          </div>
-        </div>
-        {menuOpen && <div className="border-t border-white/10 bg-[#0c1425] p-5 md:hidden">
-          {[["Home", "#"], ["Produk Digital", "#products"], ["Pembayaran QRIS", "#payment"], ["Bantuan", "#footer"]].map(([label, href]) =>
-            <a key={label} href={href} onClick={() => setMenuOpen(false)} className="block border-b border-white/5 py-4 text-sm text-slate-300">{label}</a>
-          )}
-        </div>}
-      </nav>
-
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-40 -top-20 h-96 w-96 rounded-full bg-blue-600/20 blur-[120px]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 lg:grid-cols-2 lg:px-8 lg:py-28">
-          <div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-xs text-blue-300">
-              <ShieldCheck size={14} /> TOKO AKUN & PRODUK DIGITAL
-            </div>
-            <h2 className="text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-7xl">
-              Premium Digital.<span className="block text-blue-500">Made Simple.</span>
-            </h2>
-            <p className="mt-6 max-w-lg text-base leading-8 text-slate-400">
-              Temukan akun premium dan akses digital pilihan. Pembayaran praktis menggunakan QRIS, dengan status pesanan yang dapat dipantau.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-4">
-              <a href="#products" className="flex items-center gap-3 rounded-xl bg-blue-600 px-6 py-4 text-sm font-bold hover:bg-blue-500">Jelajahi Produk <ArrowRight size={18} /></a>
-              <a href="#payment" className="rounded-xl border border-white/10 px-6 py-4 text-sm font-semibold hover:bg-white/5">Cara Bayar QRIS</a>
-            </div>
-            <div className="mt-12 flex flex-wrap gap-8">
-              <div><p className="text-2xl font-black">Digital</p><p className="mt-1 text-xs text-slate-500">Produk & akun premium</p></div>
-              <div><p className="text-2xl font-black">QRIS</p><p className="mt-1 text-xs text-slate-500">Pembayaran praktis</p></div>
-              <div><p className="text-2xl font-black">Online</p><p className="mt-1 text-xs text-slate-500">Pemesanan kapan saja</p></div>
-            </div>
-          </div>
-          <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#172747] to-[#101827] p-7 shadow-2xl shadow-blue-950/40 sm:p-10">
-            <div className="mb-8 flex items-center justify-between">
-              <div><p className="text-xs text-slate-400">FAJAR STORE</p><p className="mt-1 text-xl font-bold">Digital Categories</p></div>
-              <div className="rounded-xl bg-blue-500/20 p-3 text-blue-400"><ShoppingBag size={24} /></div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {products.map((p) => {
-                const Icon = p.icon;
-                return <div key={p.id} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-                  <div className="mb-6 inline-flex rounded-xl bg-blue-500/15 p-3 text-blue-400"><Icon size={24} /></div>
-                  <p className="text-sm font-bold">{p.category}</p><p className="mt-1 text-xs text-slate-500">Digital access</p>
-                </div>;
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-white/10 bg-[#0c1422]">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-3 lg:px-8">
-          {[
-            { icon: ShieldCheck, title: "Transaksi Terarah", desc: "Instruksi pembayaran dan status pesanan yang jelas." },
-            { icon: Zap, title: "Pengiriman Digital", desc: "Produk dikirim secara digital setelah pembayaran diverifikasi." },
-            { icon: Headset, title: "Bantuan Pelanggan", desc: "Hubungi toko jika membutuhkan bantuan pesanan." }
-          ].map((item) => {
-            const Icon = item.icon;
-            return <div key={item.title} className="flex gap-4">
-              <div className="h-fit rounded-xl bg-blue-500/10 p-3 text-blue-400"><Icon size={23} /></div>
-              <div><h3 className="font-bold">{item.title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{item.desc}</p></div>
-            </div>;
-          })}
-        </div>
-      </section>
-
-      <section id="products" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div><p className="text-xs font-bold tracking-[3px] text-blue-400">KATALOG DIGITAL</p><h2 className="mt-3 text-3xl font-black sm:text-4xl">Akun & Produk Premium</h2><p className="mt-3 text-sm text-slate-500">Pilih akses digital sesuai kebutuhanmu.</p></div>
-          <span className="text-sm text-slate-500">{filtered.length} Produk</span>
-        </div>
-        <div className="mt-10 flex items-center gap-3 rounded-xl border border-white/10 bg-[#101827] px-4">
-          <Search size={19} className="text-slate-500" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari akun atau produk digital..." className="w-full bg-transparent py-4 text-sm outline-none placeholder:text-slate-600" />
-        </div>
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-3">
-          {categories.map((c) => <button key={c} onClick={() => setCategory(c)} className={`shrink-0 rounded-full px-5 py-3 text-xs font-semibold ${category === c ? "bg-blue-600 text-white" : "border border-white/10 bg-[#101827] text-slate-400 hover:text-white"}`}>{c}</button>)}
-        </div>
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filtered.map((p) => {
-            const Icon = p.icon;
-            return <article key={p.id} className="group rounded-2xl border border-white/10 bg-[#101827] p-5 transition hover:-translate-y-1 hover:border-blue-500/40">
-              <div className="flex aspect-[16/10] items-center justify-center rounded-xl bg-gradient-to-br from-[#172c4e] to-[#121a2b]"><Icon size={48} className="text-blue-400 group-hover:scale-110" /></div>
-              <p className="mt-5 text-xs text-blue-400">{p.category}</p><h3 className="mt-2 font-bold">{p.name}</h3><p className="mt-2 min-h-10 text-xs leading-5 text-slate-500">{p.description}</p>
-              <p className="mt-2 text-xs text-slate-500">{p.stock} unit contoh tersedia</p>
-              <div className="mt-6 flex items-center justify-between gap-2">
-                <p className="text-base font-black">{money(p.price)}</p>
-                <button onClick={() => setCart((old) => [...old, p.id])} className="rounded-xl bg-blue-600 p-3 hover:bg-blue-500" aria-label={`Tambah ${p.name} ke keranjang`}><ShoppingBag size={17} /></button>
-              </div>
-            </article>;
-          })}
-        </div>
-        {filtered.length === 0 && <div className="py-20 text-center text-slate-500">Produk tidak ditemukan.</div>}
-        <div className="mt-10 text-center"><button onClick={() => { setSearch(""); setCategory("Semua"); }} className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-6 py-3 text-sm text-slate-300 hover:bg-white/5">Reset Filter <ChevronRight size={16} /></button></div>
-      </section>
-
-      <section id="cart" className="mx-auto max-w-7xl px-5 pb-16 lg:px-8">
-        <div className="rounded-3xl border border-white/10 bg-[#101827] p-6 sm:p-8">
-          <div className="flex items-center gap-3"><ShoppingBag className="text-blue-400" /><h2 className="text-2xl font-black">Keranjang</h2></div>
-          {cart.length === 0 ? <p className="mt-4 text-sm text-slate-500">Belum ada produk di keranjang.</p> : <>
-            <div className="mt-5 space-y-3">
-              {cart.map((id, index) => {
-                const p = products.find((item) => item.id === id);
-                return p ? <div key={`${id}-${index}`} className="flex items-center justify-between gap-3 border-b border-white/5 py-3 text-sm">
-                  <span>{p.name}</span><span>{money(p.price)}</span>
-                  <button onClick={() => setCart((old) => old.filter((_, i) => i !== index))} className="text-xs text-red-300">Hapus</button>
-                </div> : null;
-              })}
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-              <div><p className="text-xs text-slate-500">Total sementara</p><p className="mt-1 text-2xl font-black">{money(total)}</p></div>
-              <a href="#payment" className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold hover:bg-blue-500">Lihat Pembayaran QRIS</a>
-            </div>
-          </>}
-        </div>
-      </section>
-
-      <section id="payment" className="mx-auto max-w-7xl px-5 pb-20 lg:px-8">
-        <div className="grid gap-8 overflow-hidden rounded-3xl border border-white/10 bg-[#101827] p-6 sm:p-9 lg:grid-cols-2">
-          <div>
-            <p className="text-xs font-bold tracking-[3px] text-blue-400">METODE PEMBAYARAN</p>
-            <h2 className="mt-3 text-3xl font-black">Bayar dengan QRIS</h2>
-            <p className="mt-4 text-sm leading-7 text-slate-400">Scan QRIS FAJAR STORE menggunakan aplikasi pembayaran yang mendukung QRIS. Pastikan nama merchant yang tampil adalah FAJAR STORE sebelum menyelesaikan pembayaran.</p>
-            <div className="mt-7 space-y-4 text-sm text-slate-300">
-              <p><strong>1.</strong> Pilih produk dan periksa total pesanan.</p>
-              <p><strong>2.</strong> Scan QRIS menggunakan aplikasi pembayaran.</p>
-              <p><strong>3.</strong> Masukkan nominal sesuai total tagihan apabila aplikasi meminta nominal.</p>
-              <p><strong>4.</strong> Periksa nama merchant dan nominal sebelum membayar.</p>
-              <p><strong>5.</strong> Simpan bukti pembayaran untuk proses verifikasi pesanan.</p>
-            </div>
-            {cart.length > 0 && <div className="mt-7 rounded-2xl border border-blue-500/20 bg-blue-500/10 p-5">
-              <p className="text-xs text-blue-200">Total keranjang saat ini</p>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-2xl font-black">{money(total)}</p>
-                <button onClick={copyTotal} className="inline-flex items-center gap-2 rounded-lg border border-blue-400/30 px-3 py-2 text-xs font-semibold text-blue-200">
-                  {copied ? <Check size={15} /> : <Copy size={15} />}{copied ? "Tersalin" : "Salin nominal"}
-                </button>
-              </div>
-            </div>}
-            <p className="mt-6 text-xs leading-6 text-amber-200/80">Catatan: QRIS pada paket ini ditampilkan sebagai informasi pembayaran. Pembuatan order, upload bukti, dan verifikasi pembayaran otomatis belum terhubung ke backend.</p>
-          </div>
-          <div className="flex flex-col items-center justify-center rounded-2xl bg-white p-4 sm:p-6">
-            <div className="mb-4 text-center text-black">
-              <p className="text-lg font-black">FAJAR STORE</p>
-              <p className="text-xs text-neutral-600">QRIS • Pembayaran Nasional</p>
-            </div>
-            <Image src="/qris-fajar-store.jpg" alt="QRIS pembayaran FAJAR STORE" width={600} height={900} className="h-auto max-h-[680px] w-auto max-w-full object-contain" priority />
-            <p className="mt-3 text-center text-xs text-neutral-600">Pastikan merchant FAJAR STORE sebelum membayar.</p>
-          </div>
-        </div>
-      </section>
-
-      <footer id="footer" className="border-t border-white/10 bg-[#060a13]">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-8 px-5 py-12 sm:flex-row lg:px-8">
-          <div><h2 className="text-xl font-black">FAJAR<span className="text-blue-500"> STORE</span></h2><p className="mt-3 max-w-xs text-xs leading-6 text-slate-500">Toko akun dan produk digital premium.</p></div>
-          <div className="text-xs text-slate-500"><p>© {new Date().getFullYear()} FAJAR STORE.</p><p className="mt-2">Tidak menjual atau mengirim produk fisik.</p></div>
-        </div>
-      </footer>
-    </main>
-  );
+import { useEffect,useMemo,useState } from "react";
+import { ArrowRight,Check,ChevronDown,Clock,Copy,Headphones,LockKeyhole,Menu,Minus,Plus,Search,ShieldCheck,ShoppingBag,Sparkles,X } from "lucide-react";
+type Product={id:string;name:string;category:string;description:string;price:number;imageUrl:string;stock:number;featured:boolean};
+type Method={code:"QRIS"|"BANK_TRANSFER";label:string;instructions:string;bankName?:string;accountName?:string;accountNumber?:string;expirationMinutes:number};
+type CartItem={product:Product;quantity:number};
+const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+const WA="https://wa.me/6285600753349";
+export default function Home(){
+ const [products,setProducts]=useState<Product[]>([]),[methods,setMethods]=useState<Method[]>([]),[referralCode,setReferralCode]=useState("");
+ const [loading,setLoading]=useState(true),[search,setSearch]=useState(""),[category,setCategory]=useState("Semua");
+ const [cart,setCart]=useState<CartItem[]>([]),[cartOpen,setCartOpen]=useState(false),[checkout,setCheckout]=useState(false);
+ const [customer,setCustomer]=useState({name:"",email:"",whatsapp:""}),[method,setMethod]=useState<"QRIS"|"BANK_TRANSFER">("QRIS"),[accepted,setAccepted]=useState(false);
+ const [order,setOrder]=useState<any>(null),[proof,setProof]=useState<File|null>(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
+ useEffect(()=>{setReferralCode(new URLSearchParams(window.location.search).get("ref")||"");Promise.all([fetch("/api/products").then(r=>r.json()),fetch("/api/payment-methods").then(r=>r.json())]).then(([p,m])=>{setProducts(p.products||[]);setMethods(m.methods||[]);setMethod(m.methods?.find((x:Method)=>x.isDefault)?.code||m.methods?.[0]?.code||"QRIS")}).catch(()=>setNotice("Katalog belum dapat dimuat. Coba muat ulang halaman." )).finally(()=>setLoading(false));},[]);
+ const categories=["Semua",...Array.from(new Set(products.map(p=>p.category)))];
+ const filtered=useMemo(()=>products.filter(p=>(category==="Semua"||p.category===category)&&`${p.name} ${p.category}`.toLowerCase().includes(search.toLowerCase())),[products,category,search]);
+ const total=cart.reduce((s,i)=>s+i.product.price*i.quantity,0);
+ function add(p:Product){setCart(old=>{const found=old.find(i=>i.product.id===p.id);return found?old.map(i=>i.product.id===p.id?{...i,quantity:Math.min(i.quantity+1,5)}:i):[...old,{product:p,quantity:1}]});setCartOpen(true);}
+ function qty(id:string,d:number){setCart(old=>old.map(i=>i.product.id===id?{...i,quantity:i.quantity+d}:i).filter(i=>i.quantity>0));}
+ async function placeOrder(){
+  if(!accepted||!customer.name.trim()||!customer.email.includes("@")){setNotice("Lengkapi nama, email, dan persetujuan transaksi.");return;}
+  setBusy(true);setNotice("");
+  try{const res=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer,items:cart.map(i=>({productId:i.product.id,quantity:i.quantity})),paymentMethod:method,referralCode,acceptedTerms:true})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Checkout gagal.");setOrder(data);setCart([]);setCheckout(false);setCartOpen(false);window.scrollTo({top:0,behavior:"smooth"});}
+  catch(e){setNotice(e instanceof Error?e.message:"Checkout gagal.");}finally{setBusy(false);}
+ }
+ async function uploadProof(){
+  if(!proof||!order)return;setBusy(true);const form=new FormData();form.set("token",order.accessToken);form.set("proof",proof);
+  try{const res=await fetch(`/api/orders/${order.orderNo}/proof`,{method:"POST",body:form});const data=await res.json();if(!res.ok)throw new Error(data.error);setNotice("Bukti berhasil dikirim. Pembayaran menunggu verifikasi admin.");setProof(null);}
+  catch(e){setNotice(e instanceof Error?e.message:"Upload gagal.");}finally{setBusy(false);}
+ }
+ const selectedMethod=methods.find(m=>m.code===order?.paymentMethod);
+ return <main className="min-h-screen overflow-hidden bg-[#070b14] text-white">
+  <div className="border-b border-blue-400/10 bg-blue-500/[0.08] px-4 py-2 text-center text-[11px] font-medium tracking-wide text-blue-200">AKSES DIGITAL PILIHAN · PEMBAYARAN MANUAL TERVERIFIKASI</div>
+  <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#070b14]/90 backdrop-blur-2xl"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+   <a href="#" className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-700 text-lg font-black shadow-lg shadow-blue-600/20">F</div><div><div className="text-[15px] font-extrabold tracking-[.12em]">FAJAR <span className="text-blue-400">STORE</span></div><div className="mt-0.5 text-[9px] tracking-[.25em] text-slate-500">DIGITAL COMMERCE</div></div></a>
+   <nav className="hidden items-center gap-8 text-[13px] text-slate-400 md:flex"><a className="hover:text-white" href="#produk">Produk</a><a className="hover:text-white" href="#cara-beli">Cara Pembelian</a><a className="hover:text-white" href="#faq">FAQ</a><a className="hover:text-white" href={WA} target="_blank">Bantuan</a></nav>
+   <div className="flex items-center gap-3"><button onClick={()=>setCartOpen(true)} className="relative flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold hover:border-blue-400/40"><ShoppingBag size={16}/> Keranjang{cart.length>0&&<span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-500 px-1 text-[10px]">{cart.reduce((s,i)=>s+i.quantity,0)}</span>}</button><a href="/admin/login" className="hidden rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold hover:bg-blue-500 sm:block">Admin</a></div>
+  </div></header>
+  {order?<section className="mx-auto max-w-4xl px-5 py-12"><div className="rounded-3xl border border-blue-400/20 bg-[#101a2b] p-6 sm:p-10"><div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-500/15 text-blue-300"><Check/></div><p className="text-xs font-bold tracking-[.2em] text-blue-300">ORDER BERHASIL DIBUAT</p><h1 className="mt-3 text-3xl font-black">Selesaikan pembayaran</h1><p className="mt-2 text-sm text-slate-400">Simpan nomor order dan token akses ini untuk membuka status pesanan.</p><div className="mt-7 grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-white/10 bg-black/20 p-4"><p className="text-xs text-slate-500">Nomor order</p><p className="mt-2 font-mono text-lg font-bold">{order.orderNo}</p></div><div className="rounded-2xl border border-white/10 bg-black/20 p-4"><p className="text-xs text-slate-500">Total pembayaran</p><p className="mt-2 text-xl font-black">{money(order.total)}</p><button onClick={()=>navigator.clipboard.writeText(String(order.total))} className="mt-2 flex items-center gap-1 text-xs text-blue-300"><Copy size={13}/> Salin nominal</button></div></div><div className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-4 text-xs leading-6 text-amber-100">Token akses pesanan: <span className="break-all font-mono">{order.accessToken}</span><br/>Simpan token ini. Token tidak dapat ditampilkan kembali setelah halaman ditutup.</div>
+   <a href={`/order/${order.orderNo}?token=${order.accessToken}`} className="mt-4 inline-flex text-xs font-semibold text-blue-300 underline">Buka halaman pelacakan pesanan</a><div className="mt-7 grid gap-7 md:grid-cols-2"><div><h2 className="font-bold">Instruksi pembayaran</h2><p className="mt-2 text-sm leading-6 text-slate-400">{selectedMethod?.instructions||"Lakukan pembayaran sesuai nominal pesanan."}</p>{order.paymentMethod==="QRIS"?<div className="mt-4 rounded-2xl bg-white p-3"><Image src="/qris-fajar-store.jpg" alt="QRIS FAJAR STORE" width={500} height={700} className="mx-auto max-h-[420px] w-auto object-contain"/></div>:<div className="mt-4 rounded-2xl border border-white/10 p-4 text-sm"><p>{selectedMethod?.bankName}</p><p className="my-2 text-xl font-black">{selectedMethod?.accountNumber||"Rekening belum diatur"}</p><p className="text-slate-400">a.n. {selectedMethod?.accountName}</p></div>}</div><div><h2 className="font-bold">Kirim bukti pembayaran</h2><p className="mt-2 text-xs leading-6 text-slate-400">Format JPG, PNG, WEBP atau PDF. Maksimal 5 MB. Bukti akan diperiksa admin secara manual.</p><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setProof(e.target.files?.[0]||null)} className="mt-4 block w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-white"/><button disabled={!proof||busy} onClick={uploadProof} className="mt-3 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold disabled:opacity-40">{busy?"Mengirim...":"Kirim Bukti Pembayaran"}</button><a className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-xs font-semibold text-slate-300" href={`${WA}?text=${encodeURIComponent("Halo FAJAR STORE, saya ingin menanyakan order "+order.orderNo)}`} target="_blank">Hubungi Customer Service</a></div></div><button onClick={()=>{setOrder(null);setNotice("");}} className="mt-8 text-xs text-slate-500 underline">Kembali ke katalog</button></div></section>:<><section className="relative"><div className="pointer-events-none absolute -right-40 top-0 h-[500px] w-[500px] rounded-full bg-blue-600/15 blur-[130px]"/><div className="pointer-events-none absolute -left-40 top-40 h-[350px] w-[350px] rounded-full bg-indigo-600/10 blur-[120px]"/><div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 lg:grid-cols-[1.08fr_.92fr] lg:px-8 lg:py-28"><div><div className="inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/[0.08] px-4 py-2 text-[10px] font-bold tracking-[.16em] text-blue-200"><Sparkles size={13}/> DIGITAL ACCESS, MADE SIMPLE</div><h1 className="mt-7 max-w-2xl text-[42px] font-black leading-[1.08] tracking-tight sm:text-6xl lg:text-[68px]">Upgrade your <span className="bg-gradient-to-r from-blue-300 to-blue-600 bg-clip-text text-transparent">digital life.</span></h1><p className="mt-6 max-w-xl text-sm leading-8 text-slate-400 sm:text-base">Temukan akses digital premium untuk hiburan, produktivitas, kreativitas, dan kebutuhan gaming. Pilih produk, checkout, lalu ikuti instruksi pembayaran dengan mudah.</p><div className="mt-9 flex flex-wrap gap-3"><a href="#produk" className="flex items-center gap-3 rounded-xl bg-blue-600 px-6 py-4 text-sm font-bold shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-500">Jelajahi katalog <ArrowRight size={17}/></a><a href="#cara-beli" className="rounded-xl border border-white/10 px-6 py-4 text-sm font-semibold text-slate-300 hover:bg-white/[0.04]">Cara pembelian</a></div><div className="mt-12 flex flex-wrap gap-8 border-t border-white/[0.08] pt-7"><div><p className="text-xl font-black">24/7</p><p className="mt-1 text-[11px] text-slate-500">Akses katalog</p></div><div><p className="text-xl font-black">QRIS</p><p className="mt-1 text-[11px] text-slate-500">Pembayaran tersedia</p></div><div><p className="text-xl font-black">Manual</p><p className="mt-1 text-[11px] text-slate-500">Verifikasi admin</p></div></div></div><div className="relative mx-auto w-full max-w-[470px]"><div className="absolute -inset-5 rounded-[34px] bg-gradient-to-br from-blue-500/20 to-transparent blur-2xl"/><div className="relative rounded-[28px] border border-white/10 bg-gradient-to-br from-[#15233b] to-[#0b1220] p-6 shadow-2xl shadow-black/30"><div className="flex items-center justify-between"><div><p className="text-[10px] tracking-[.2em] text-slate-500">FAJAR STORE / CURATED</p><p className="mt-2 text-xl font-extrabold">Explore premium</p></div><div className="rounded-xl border border-blue-300/20 bg-blue-400/10 p-3 text-blue-300"><Sparkles/></div></div><div className="mt-7 grid grid-cols-2 gap-3">{["Streaming","AI & Productivity","Design","Gaming"].map((c,i)=><a key={c} href="#produk" className="group rounded-2xl border border-white/[0.08] bg-white/[0.035] p-5 transition hover:border-blue-400/30 hover:bg-blue-500/[0.07]"><div className="mb-8 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/15 text-sm font-black text-blue-300">0{i+1}</div><p className="text-sm font-bold">{c}</p><p className="mt-1 text-[10px] text-slate-500">Digital essentials</p></a>)}</div><div className="mt-4 flex items-center gap-3 rounded-2xl border border-blue-400/15 bg-blue-500/[0.07] p-4"><ShieldCheck className="shrink-0 text-blue-300"/><p className="text-xs leading-5 text-slate-300">Pembayaran diverifikasi admin sebelum pesanan diproses.</p></div></div></div></div></section>
+  <section className="border-y border-white/[0.06] bg-white/[0.02]"><div className="mx-auto grid max-w-7xl gap-6 px-5 py-7 sm:grid-cols-3 lg:px-8">{[{icon:ShieldCheck,title:"Verifikasi pembayaran",desc:"Bukti pembayaran diperiksa sebelum pesanan diproses."},{icon:LockKeyhole,title:"Data pesanan terjaga",desc:"Status pesanan dapat diakses menggunakan token khusus."},{icon:Headphones,title:"Bantuan langsung",desc:"Tim toko dapat dihubungi melalui WhatsApp."}].map(x=><div key={x.title} className="flex items-start gap-3"><x.icon className="mt-1 text-blue-300" size={20}/><div><p className="text-sm font-bold">{x.title}</p><p className="mt-1 text-xs leading-5 text-slate-500">{x.desc}</p></div></div>)}</div></section>
+  <section id="produk" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-[10px] font-bold tracking-[.24em] text-blue-300">THE COLLECTION</p><h2 className="mt-3 text-3xl font-black sm:text-4xl">Produk digital pilihan</h2><p className="mt-3 text-sm text-slate-500">Temukan akses yang sesuai dengan kebutuhanmu.</p></div><span className="text-xs text-slate-500">{filtered.length} produk tersedia</span></div><div className="mt-8 flex flex-col gap-3 sm:flex-row"><div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#0d1422] px-4"><Search size={17} className="text-slate-500"/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Cari produk digital..." className="w-full bg-transparent py-4 text-sm outline-none placeholder:text-slate-600"/></div><div className="flex gap-2 overflow-x-auto pb-1">{categories.map(c=><button key={c} onClick={()=>setCategory(c)} className={`shrink-0 rounded-xl px-4 py-3 text-xs font-semibold ${category===c?"bg-blue-600 text-white":"border border-white/10 bg-[#0d1422] text-slate-400 hover:text-white"}`}>{c}</button>)}</div></div>{loading?<div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{[1,2,3,4].map(i=><div key={i} className="h-72 animate-pulse rounded-2xl border border-white/5 bg-white/[0.035]"/>)}</div>:filtered.length?<div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{filtered.map(p=><article key={p.id} className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0d1422] transition duration-300 hover:-translate-y-1 hover:border-blue-400/30 hover:shadow-xl hover:shadow-blue-950/20"><div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-gradient-to-br from-[#182b49] to-[#0d1728]">{p.imageUrl?<Image src={p.imageUrl} alt={p.name} fill className="object-cover"/>:<div className="text-5xl font-black text-blue-300/60">{p.name.slice(0,1).toUpperCase()}</div>}{p.featured&&<span className="absolute left-3 top-3 rounded-full border border-blue-300/20 bg-[#07101f]/80 px-3 py-1 text-[9px] font-bold tracking-wider text-blue-200">FEATURED</span>}</div><div className="p-5"><p className="text-[10px] font-bold tracking-wider text-blue-300">{p.category}</p><h3 className="mt-2 font-bold">{p.name}</h3><p className="mt-2 min-h-10 text-xs leading-5 text-slate-500">{p.description}</p><div className="mt-4 flex items-center justify-between"><div><p className="text-[10px] text-slate-500">Harga</p><p className="mt-1 text-base font-black">{money(p.price)}</p></div><span className={`text-[10px] ${p.stock>0?"text-emerald-300":"text-rose-300"}`}>{p.stock>0?`${p.stock} tersedia`:"Habis"}</span></div><button disabled={p.stock<1} onClick={()=>add(p)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-bold transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-700">Tambah ke keranjang <Plus size={15}/></button></div></article>)}</div>:<div className="mt-8 rounded-2xl border border-dashed border-white/10 py-20 text-center"><ShoppingBag className="mx-auto text-slate-600"/><p className="mt-4 font-bold">Belum ada produk yang ditampilkan</p><p className="mt-2 text-xs text-slate-500">Produk akan muncul di sini setelah admin menambah katalog dan stok.</p></div>}</section>
+  <section id="cara-beli" className="border-y border-white/[0.06] bg-[#0a111e]"><div className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><p className="text-[10px] font-bold tracking-[.24em] text-blue-300">SIMPLE PROCESS</p><h2 className="mt-3 text-3xl font-black">Cara pembelian</h2><div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[{n:"01",t:"Pilih produk",d:"Cari produk dan masukkan ke keranjang."},{n:"02",t:"Isi checkout",d:"Masukkan informasi customer dan pilih pembayaran."},{n:"03",t:"Lakukan pembayaran",d:"Ikuti instruksi QRIS atau transfer bank."},{n:"04",t:"Verifikasi & proses",d:"Kirim bukti. Admin memeriksa sebelum pesanan diproses."}].map(x=><div key={x.n} className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6"><p className="text-2xl font-black text-blue-400">{x.n}</p><h3 className="mt-6 font-bold">{x.t}</h3><p className="mt-2 text-xs leading-6 text-slate-500">{x.d}</p></div>)}</div></div></section>
+  <section id="faq" className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><div className="grid gap-10 md:grid-cols-[.8fr_1.2fr]"><div><p className="text-[10px] font-bold tracking-[.24em] text-blue-300">NEED TO KNOW</p><h2 className="mt-3 text-3xl font-black">Pertanyaan umum</h2><p className="mt-4 text-sm leading-7 text-slate-500">Belum menemukan jawaban? Tim kami siap membantu.</p><a href={WA} target="_blank" className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-xs font-bold hover:border-blue-400/30">Hubungi admin <ArrowRight size={15}/></a></div><div className="space-y-3">{[{q:"Kapan pesanan diproses?",a:"Pesanan diproses setelah admin memverifikasi pembayaran. Upload bukti bukan berarti pembayaran otomatis disetujui."},{q:"Bagaimana cara membayar?",a:"Saat ini toko menyediakan QRIS manual. Transfer bank akan muncul jika admin mengaktifkannya dan mengatur rekening tujuan."},{q:"Bagaimana jika bukti pembayaran ditolak?",a:"Periksa catatan penolakan dan hubungi customer service melalui WhatsApp untuk bantuan."},{q:"Bagaimana menjaga akses pesanan?",a:"Simpan nomor order dan token akses yang ditampilkan setelah checkout. Jangan bagikan token kepada orang lain."}].map(x=><details key={x.q} className="group rounded-xl border border-white/[0.08] bg-[#0d1422] p-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold">{x.q}<ChevronDown size={16} className="text-slate-500 transition group-open:rotate-180"/></summary><p className="mt-4 text-xs leading-6 text-slate-400">{x.a}</p></details>)}</div></div></section></>}
+  {notice&&<div className="fixed bottom-5 left-1/2 z-[70] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-xl border border-blue-400/20 bg-[#14243b] p-4 text-sm shadow-2xl">{notice}<button onClick={()=>setNotice("")} className="ml-3 text-blue-300">Tutup</button></div>}
+  {cartOpen&&<div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm" onClick={()=>setCartOpen(false)}><aside onClick={e=>e.stopPropagation()} className="flex h-full w-full max-w-md flex-col border-l border-white/10 bg-[#0b1220] p-6 shadow-2xl"><div className="flex items-center justify-between"><h2 className="text-xl font-black">Keranjang</h2><button onClick={()=>setCartOpen(false)} className="rounded-lg p-2 hover:bg-white/5"><X/></button></div>{cart.length===0?<p className="mt-10 text-sm text-slate-500">Keranjang masih kosong.</p>:<><div className="mt-6 flex-1 space-y-4 overflow-auto">{cart.map(i=><div key={i.product.id} className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-4"><div><p className="text-sm font-bold">{i.product.name}</p><p className="mt-1 text-xs text-slate-500">{money(i.product.price)}</p><div className="mt-3 flex items-center gap-3"><button onClick={()=>qty(i.product.id,-1)} className="rounded-lg border border-white/10 p-1"><Minus size={13}/></button><span className="text-xs">{i.quantity}</span><button onClick={()=>qty(i.product.id,1)} disabled={i.quantity>=5} className="rounded-lg border border-white/10 p-1 disabled:opacity-30"><Plus size={13}/></button></div></div><p className="text-sm font-bold">{money(i.product.price*i.quantity)}</p></div>)}</div><div className="border-t border-white/10 pt-5"><div className="flex justify-between text-sm"><span className="text-slate-400">Subtotal</span><b>{money(total)}</b></div><button onClick={()=>{setCheckout(true);setCartOpen(false)}} className="mt-5 w-full rounded-xl bg-blue-600 py-4 text-sm font-bold hover:bg-blue-500">Lanjut checkout <ArrowRight className="ml-2 inline" size={16}/></button></div></>}</aside></div>}
+  {checkout&&<div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"><div className="my-8 w-full max-w-2xl rounded-3xl border border-white/10 bg-[#0d1626] p-6 sm:p-8"><div className="flex items-center justify-between"><div><p className="text-[10px] font-bold tracking-[.2em] text-blue-300">CHECKOUT</p><h2 className="mt-2 text-2xl font-black">Selesaikan pesanan</h2></div><button onClick={()=>setCheckout(false)} className="rounded-lg p-2 hover:bg-white/5"><X/></button></div><div className="mt-6 grid gap-6 md:grid-cols-[1fr_.85fr]"><div><h3 className="text-sm font-bold">Informasi customer</h3><div className="mt-3 space-y-3">{[["name","Nama lengkap","text"],["email","Email aktif","email"],["whatsapp","Nomor WhatsApp (opsional)","tel"]].map(([k,label,type])=><label key={k} className="block text-xs text-slate-400">{label}<input type={type} value={(customer as any)[k]} onChange={e=>setCustomer(v=>({...v,[k]:e.target.value}))} className="mt-2 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none focus:border-blue-400/50"/></label>)}</div><h3 className="mt-6 text-sm font-bold">Metode pembayaran</h3><div className="mt-3 space-y-2">{methods.map(m=><label key={m.code} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${method===m.code?"border-blue-400/50 bg-blue-500/[0.08]":"border-white/10"}`}><input type="radio" checked={method===m.code} onChange={()=>setMethod(m.code)} name="payment"/><span className="text-sm font-semibold">{m.label}</span></label>)}</div><label className="mt-5 flex items-start gap-3 text-[11px] leading-5 text-slate-400"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-1"/>Saya menyetujui ketentuan transaksi dan memahami pembayaran diverifikasi secara manual sebelum pesanan diproses.</label></div><div className="rounded-2xl border border-white/[0.08] bg-black/20 p-5"><h3 className="text-sm font-bold">Ringkasan pesanan</h3><div className="mt-4 space-y-3">{cart.map(i=><div key={i.product.id} className="flex justify-between gap-3 text-xs"><span className="text-slate-400">{i.product.name} × {i.quantity}</span><b>{money(i.product.price*i.quantity)}</b></div>)}</div><div className="my-5 border-t border-white/10"/><div className="flex justify-between text-sm"><span className="text-slate-400">Subtotal</span><b>{money(total)}</b></div><div className="mt-4 flex justify-between text-base"><span className="font-bold">Total</span><b className="text-xl">{money(total)}</b></div><p className="mt-4 flex items-center gap-2 text-[10px] text-slate-500"><Clock size={13}/>Pembayaran berlaku 60 menit setelah order dibuat.</p><button disabled={busy||cart.length===0||methods.length===0} onClick={placeOrder} className="mt-6 w-full rounded-xl bg-blue-600 py-4 text-sm font-bold disabled:opacity-40">{busy?"Memproses...":"Buat pesanan"}</button><p className="mt-3 text-center text-[10px] text-slate-600">Harga dan ketersediaan diverifikasi ulang di server.</p></div></div></div></div>}
+  <footer className="border-t border-white/[0.07] bg-[#050810]"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-5 py-10 sm:flex-row lg:px-8"><div><p className="font-extrabold tracking-widest">FAJAR <span className="text-blue-400">STORE</span></p><p className="mt-2 text-xs text-slate-600">Digital commerce for everyday upgrades.</p></div><div className="flex flex-wrap gap-5 text-xs text-slate-500"><a href={WA} target="_blank">WhatsApp Support</a><a href="#cara-beli">Cara Pembelian</a><a href="/admin/login">Admin</a></div><p className="text-[10px] text-slate-600">© {new Date().getFullYear()} FAJAR STORE</p></div></footer>
+ </main>;
 }

@@ -1,0 +1,83 @@
+import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
+import { randomBytes } from "node:crypto";
+import { connectDB } from "@/lib/db";
+import { AccountInventory, AuditLog, Order, Payment, PaymentMethod, Product, Referral } from "@/models";
+import { checkoutSchema } from "@/lib/validation";
+import { createAccessToken, hashToken } from "@/lib/security";
+
+export async function POST(req: NextRequest) {
+  const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Data checkout tidak valid.", details: parsed.error.flatten() }, { status: 400 });
+  const data = parsed.data;
+  try {
+    await connectDB();
+    const methodConfig = await PaymentMethod.findOne({ code: data.paymentMethod, enabled: true });
+    if (!methodConfig) return NextResponse.json({ error: "Metode pembayaran tidak tersedia." }, { status: 409 });
+
+    // Opportunistic expiry cleanup; a scheduled job should replace this for production.
+    const expired = await Order.find({ expiresAt: { $lt: new Date() }, paymentStatus: "WAITING_PAYMENT" }).select("_id");
+    if (expired.length) {
+      const ids = expired.map(o => o._id);
+      await AccountInventory.updateMany({ order: { $in: ids }, status: "RESERVED" }, { $set: { status: "AVAILABLE" }, $unset: { order: 1 } });
+      await Order.updateMany({ _id: { $in: ids } }, { $set: { paymentStatus: "EXPIRED", orderStatus: "CANCELLED" } });
+      await Payment.updateMany({ order: { $in: ids } }, { $set: { status: "EXPIRED" } });
+    }
+
+    const session = await mongoose.startSession();
+    const accessToken = createAccessToken();
+    const orderNo = `FJR-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomBytes(4).toString("hex").toUpperCase()}`;
+    let result: { orderNo: string; total: number; accessToken: string; paymentMethod: string; expiresAt: Date } | null = null;
+    try {
+      await session.withTransaction(async () => {
+        const ids = data.items.map(i => i.productId);
+        const products = await Product.find({ _id: { $in: ids }, active: true }).session(session);
+        if (products.length !== new Set(ids).size) throw new Error("PRODUCT_UNAVAILABLE");
+
+        const items: Array<{ product: mongoose.Types.ObjectId; name: string; unitPrice: number; quantity: number; lineTotal: number }> = [];
+        const inventoryIds: mongoose.Types.ObjectId[] = [];
+        let subtotal = 0;
+        for (const item of data.items) {
+          const product = products.find(p => String(p._id) === item.productId);
+          if (!product) throw new Error("PRODUCT_UNAVAILABLE");
+          const picked = await AccountInventory.find({ product: product._id, status: "AVAILABLE" }).sort({ createdAt: 1 }).limit(item.quantity).select("_id").session(session);
+          if (picked.length !== item.quantity) throw new Error("OUT_OF_STOCK");
+          inventoryIds.push(...picked.map(x => x._id as mongoose.Types.ObjectId));
+          subtotal += product.price * item.quantity;
+          items.push({ product: product._id as mongoose.Types.ObjectId, name: product.name, unitPrice: product.price, quantity: item.quantity, lineTotal: product.price * item.quantity });
+        }
+
+        let workerId: mongoose.Types.ObjectId | undefined;
+        let validReferral: string | undefined;
+        if (data.referralCode) {
+          const ref = await Referral.findOne({ code: data.referralCode, active: true }).session(session);
+          if (ref) { workerId = ref.worker as mongoose.Types.ObjectId; validReferral = ref.code; }
+        }
+        const now = new Date();
+        const [order] = await Order.create([{
+          orderNo, accessTokenHash: hashToken(accessToken), customer: data.customer, items,
+          subtotal, total: subtotal, paymentMethod: data.paymentMethod, paymentStatus: "WAITING_PAYMENT",
+          orderStatus: "WAITING_PAYMENT", referralCode: validReferral, worker: workerId,
+          expiresAt: new Date(now.getTime() + methodConfig.expirationMinutes * 60 * 1000), notes: data.notes
+        }], { session });
+
+        const reservation = await AccountInventory.updateMany(
+          { _id: { $in: inventoryIds }, status: "AVAILABLE" },
+          { $set: { status: "RESERVED", order: order._id } }, { session }
+        );
+        if (reservation.modifiedCount !== inventoryIds.length) throw new Error("OUT_OF_STOCK");
+
+        await Payment.create([{ order: order._id, method: data.paymentMethod, amount: subtotal, status: "WAITING_PAYMENT" }], { session });
+        await AuditLog.create([{ action: "ORDER_CREATED", targetType: "Order", targetId: String(order._id), metadata: { orderNo, paymentMethod: data.paymentMethod } }], { session });
+        result = { orderNo, total: subtotal, accessToken, paymentMethod: data.paymentMethod, expiresAt: order.expiresAt };
+      });
+    } finally {
+      await session.endSession();
+    }
+    return NextResponse.json(result, { status: 201 });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    const status = msg === "OUT_OF_STOCK" || msg === "PRODUCT_UNAVAILABLE" ? 409 : 500;
+    return NextResponse.json({ error: msg === "OUT_OF_STOCK" ? "Stok tidak mencukupi." : msg === "PRODUCT_UNAVAILABLE" ? "Produk tidak tersedia." : "Checkout gagal. Silakan coba kembali." }, { status });
+  }
+}
