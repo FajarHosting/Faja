@@ -38,3 +38,13 @@ Minimal pastikan `MONGODB_URI` dan `SESSION_SECRET` tersedia. `SESSION_SECRET` h
 
 ## Catatan validasi
 Paket ini telah diperiksa struktur ZIP-nya. Build Next.js belum dapat dijalankan di lingkungan penyusunan karena instalasi dependency tidak selesai; jalankan `npm install`, `npm run typecheck`, `npm run lint`, dan `npm run build` sebelum deploy. Uji alur referral → order selesai → komisi → withdrawal di database staging terlebih dahulu.
+
+## Perbaikan lanjutan (10 Desember 2026)
+- Preview bukti transfer admin menormalisasi data file dari Mongoose/BSON sebelum dikirim, memvalidasi MIME type yang boleh ditampilkan, dan mengirim panjang konten yang tepat. Ini ditujukan untuk memperbaiki preview gambar/PDF yang sebelumnya tampil sebagai gambar rusak.
+- Input stok memecah isi berdasarkan baris baru Windows maupun Unix (`CRLF`/`LF`). Setiap baris menjadi satu record stok terenkripsi; sebelumnya pemisah baris dapat terbaca keliru.
+- Halaman pelacakan pesanan sudah menampilkan daftar produk, kuantitas, nilai item, status pembayaran, dan akses digital setelah pembayaran disetujui.
+- Penyegaran gaya global: tipografi sistem lebih konsisten, latar belakang berlapis yang lebih halus, fokus keyboard terlihat, serta transisi kontrol yang lebih rapi dan tetap responsif.
+
+## Batasan yang perlu diketahui
+- Stok saat ini dipisahkan per record akun, tetapi model katalog belum memiliki entitas varian dengan harga/stok terpisah. Jangan menganggap variasi seperti 1 bulan/3 bulan sebagai stok terpisah sebelum fitur varian ditambahkan secara menyeluruh ke katalog, checkout, reservasi, dan pengiriman.
+- Build belum berhasil diverifikasi di lingkungan ini karena `npm install` tidak selesai dalam batas waktu. Jalankan pemeriksaan build sebelum deploy dan uji preview bukti di staging.

@@ -34,19 +34,39 @@ export async function GET(
       );
     }
 
-    return new NextResponse(
-      new Uint8Array(payment.proof.data),
-      {
-        headers: {
-          "Content-Type":
-            payment.proof.mimeType || "application/octet-stream",
-          "Content-Disposition":
-            'inline; filename="payment-proof"',
-          "Cache-Control": "private, no-store",
-          "X-Content-Type-Options": "nosniff"
-        }
+    // Mongoose may return a Buffer, Uint8Array, or BSON Binary after lean().
+    // Normalize all supported representations before sending the file.
+    const raw = payment.proof.data as unknown;
+    let bytes: Buffer;
+    if (Buffer.isBuffer(raw)) {
+      bytes = raw;
+    } else if (raw instanceof Uint8Array) {
+      bytes = Buffer.from(raw);
+    } else if (raw && typeof raw === "object" && "buffer" in raw) {
+      const value = (raw as { buffer?: unknown }).buffer;
+      if (value instanceof Uint8Array) bytes = Buffer.from(value);
+      else return NextResponse.json({ error: "Format data bukti tidak valid." }, { status: 500 });
+    } else {
+      return NextResponse.json({ error: "Format data bukti tidak valid." }, { status: 500 });
+    }
+
+    if (!bytes.length) {
+      return NextResponse.json({ error: "File bukti kosong." }, { status: 404 });
+    }
+
+    const mimeType = ["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(payment.proof.mimeType || "")
+      ? payment.proof.mimeType as string
+      : "application/octet-stream";
+
+    return new NextResponse(bytes, {
+      headers: {
+        "Content-Type": mimeType,
+        "Content-Length": String(bytes.length),
+        "Content-Disposition": 'inline; filename="payment-proof"',
+        "Cache-Control": "private, no-store, max-age=0",
+        "X-Content-Type-Options": "nosniff"
       }
-    );
+    });
   } catch (e) {
     const unauthorized =
       e instanceof Error && e.message === "UNAUTHORIZED";
