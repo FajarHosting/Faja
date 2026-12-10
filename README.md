@@ -163,3 +163,50 @@ npm run build
 `npm ci` requires a committed lockfile. The local typecheck attempt could parse the edited TS/TSX files after syntax fixes, but could not complete semantic validation because dependencies and Node type declarations were not installed. ESLint and Next.js build could not run because their executables were absent. A successful Vercel deployment has not been verified.
 
 The supplied ZIP has no `.git` metadata, so this recovery cannot inspect or modify the repository index/history. In the actual GitHub Codespace, check tracking with `git ls-files .env .env.local`; if listed, untrack them using `git rm --cached --ignore-unmatch .env .env.local` and commit. If secrets were pushed, rotate them and coordinate a history rewrite (`git filter-repo` followed by force-push) with collaborators.
+
+
+## Final ESLint / deployment recovery notes
+
+This source snapshot's last reported ESLint issue was the customer field access in `src/app/page.tsx`. Customer fields are now modeled as `Customer`, and the checkout inputs are rendered from a `CustomerField[]` whose `key` is `keyof Customer`. `updateCustomer` is generic over that key type, so updating one field preserves the others and the checkout request still sends the complete `customer` object.
+
+Unused `QUICK_ITEMS` and `DeliveryInventory` declarations were removed. Delivery decryption and authorization logic were left intact.
+
+### Environment file recovery
+
+The supplied ZIP included a `.env` file. It was deliberately excluded from this sanitized recovery package; no secret values are copied into this package. `.env.example` contains blank placeholders only. `.gitignore` excludes `.env` and `.env.*` while allowing `.env.example`.
+
+The ZIP does not include `.git`, so it is impossible to inspect the Git index or rewrite remote history from this archive. The GitHub repository screenshot shows `.env` in the repository file listing, so treat its contents as exposed and rotate relevant credentials. In the real Codespace clone, preserve the local file while removing it from tracking:
+
+```bash
+git ls-files --error-unmatch .env
+git rm --cached --ignore-unmatch .env
+git add .gitignore .env.example
+git commit -m "Stop tracking environment secrets"
+git push
+```
+
+If `.env` appeared in earlier commits, a normal commit does not remove it from history. After rotating exposed credentials, coordinate a history rewrite with all collaborators:
+
+```bash
+git filter-repo --path .env --invert-paths
+git push --force --all
+git push --force --tags
+```
+
+Force-push is required only for the history rewrite, not for a normal untracking commit. Coordinate it first because it rewrites commit IDs and collaborators must re-clone or reset. Never paste the old or new secret values into chat, logs, or tickets.
+
+Do not rotate `ACCOUNT_ENCRYPTION_KEY` as a routine secret reset. Existing encrypted inventory can become permanently unreadable. If it is confirmed exposed, first build a controlled migration that can decrypt with the old key and re-encrypt with a new key, verify every record, and only then switch the application key. Preserve a protected backup of the old key until migration verification is complete.
+
+### Lockfile and verification status for this archive
+
+The uploaded archive did not contain `package-lock.json`. An attempt to generate it could not reach the npm registry in this execution environment, and the npm cache contains no cached dependency metadata. A lockfile must not be fabricated by hand. Generate and commit it in GitHub Codespaces or another environment with registry access:
+
+```bash
+npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+```
+
+The source-only scan after the targeted fixes found no explicit `any` annotations and no `eslint-disable` directives. The full TypeScript, ESLint, and Next.js production checks remain unverified because the ZIP has no installed dependencies and registry access timed out. A Vercel deployment is not claimed as successful.

@@ -5,13 +5,6 @@ import { AccountInventory, AuditLog, Order } from "@/models";
 import { hashToken } from "@/lib/security";
 
 export const runtime = "nodejs";
-type DeliveryInventory = {
-  iv: string;
-  authTag: string;
-  encryptedCredential: string;
-  product?: { name?: string } | null;
-};
-
 export async function GET(req: NextRequest, ctx: { params: Promise<{ orderNo: string }> }) {
   const { orderNo } = await ctx.params;
   const authorization = req.headers.get("authorization") || "";
