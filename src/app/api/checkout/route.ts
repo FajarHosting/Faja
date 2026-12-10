@@ -15,21 +15,37 @@ export async function POST(req: NextRequest) {
     const methodConfig = await PaymentMethod.findOne({ code: data.paymentMethod, enabled: true });
     if (!methodConfig) return NextResponse.json({ error: "Metode pembayaran tidak tersedia." }, { status: 409 });
 
-    // Opportunistic expiry cleanup; a scheduled job should replace this for production.
-    const expired = await Order.find({ expiresAt: { $lt: new Date() }, paymentStatus: "WAITING_PAYMENT" }).select("_id");
-    if (expired.length) {
-      const ids = expired.map(o => o._id);
-      await AccountInventory.updateMany({ order: { $in: ids }, status: "RESERVED" }, { $set: { status: "AVAILABLE" }, $unset: { order: 1 } });
-      await Order.updateMany({ _id: { $in: ids } }, { $set: { paymentStatus: "EXPIRED", orderStatus: "CANCELLED" } });
-      await Payment.updateMany({ order: { $in: ids } }, { $set: { status: "EXPIRED" } });
-    }
-
     const session = await mongoose.startSession();
     const accessToken = createAccessToken();
-    const orderNo = `FJR-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomBytes(4).toString("hex").toUpperCase()}`;
+    const orderNo = `FJR-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${randomBytes(8).toString("hex").toUpperCase()}`;
     let result: { orderNo: string; total: number; accessToken: string; paymentMethod: string; expiresAt: Date } | null = null;
     try {
       await session.withTransaction(async () => {
+        // Expire and release old reservations in the same transaction as checkout.
+        // This prevents a stale cleanup pass from releasing stock after a concurrent payment approval.
+        const expired = await Order.find({
+          expiresAt: { $lt: new Date() },
+          paymentStatus: "WAITING_PAYMENT"
+        }).select("_id").session(session);
+        if (expired.length) {
+          const expiredIds = expired.map(order => order._id);
+          await Order.updateMany(
+            { _id: { $in: expiredIds }, paymentStatus: "WAITING_PAYMENT" },
+            { $set: { paymentStatus: "EXPIRED", orderStatus: "CANCELLED" } },
+            { session }
+          );
+          await Payment.updateMany(
+            { order: { $in: expiredIds }, status: "WAITING_PAYMENT" },
+            { $set: { status: "EXPIRED" } },
+            { session }
+          );
+          await AccountInventory.updateMany(
+            { order: { $in: expiredIds }, status: "RESERVED" },
+            { $set: { status: "AVAILABLE" }, $unset: { order: 1 } },
+            { session }
+          );
+        }
+
         const ids = data.items.map(i => i.productId);
         const products = await Product.find({ _id: { $in: ids }, active: true }).session(session);
         if (products.length !== new Set(ids).size) throw new Error("PRODUCT_UNAVAILABLE");

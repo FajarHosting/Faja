@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
-import { AccountInventory, AuditLog, CommissionLedger, Order, Payment } from "@/models";
+import { AccountInventory, AuditLog, Order, Payment } from "@/models";
 import { requireAdmin } from "@/lib/security";
 import { z } from "zod";
 const schema=z.object({decision:z.enum(["PAID","REJECTED"]),note:z.string().max(500).optional()});
@@ -26,9 +26,6 @@ export async function POST(req:NextRequest,ctx:{params:Promise<{id:string}>}) {
         // Manual products may be delivered by admin; no credential allocation is assumed.
       } else {
         await AccountInventory.updateMany({_id:{$in:inventory.map(i=>i._id)},status:"RESERVED"},{status:"SOLD",soldAt:new Date()},{session});
-      }
-      if(order.worker) {
-        await CommissionLedger.updateOne({order:order._id},{$setOnInsert:{order:order._id,worker:order.worker,amount:500,status:"EARNED"}},{upsert:true,session});
       }
     } else { order.orderStatus="AWAITING_PAYMENT"; }
     await payment.save({session}); await order.save({session});

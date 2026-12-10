@@ -7,11 +7,8 @@ import { connectDB } from "../src/lib/db";
 import { User } from "../src/models";
 
 async function readHiddenPassword(): Promise<string> {
-  if (!process.stdin.isTTY) {
-    const rl = readline.createInterface({ input, output });
-    const value = await rl.question("Password (minimal 12 karakter): ");
-    rl.close();
-    return value;
+  if (!process.stdin.isTTY || typeof process.stdin.setRawMode !== "function") {
+    throw new Error("Jalankan create-admin dari terminal interaktif (TTY) agar password tidak tampil di log. Jangan kirim password melalui argumen atau environment variable.");
   }
   output.write("Password (minimal 12 karakter, input disembunyikan): ");
   const tty = process.stdin;
@@ -24,14 +21,14 @@ async function readHiddenPassword(): Promise<string> {
       tty.setRawMode(Boolean(wasRaw));
       tty.pause();
       tty.off("data", onData);
-      output.write("\\n");
+      output.write("\n");
       if (error) reject(error); else resolve(value);
     };
     const onData = (buffer: Buffer) => {
       for (const char of buffer.toString("utf8")) {
-        if (char === "\\r" || char === "\\n") { finish(); return; }
-        if (char === "\\u0003") { finish(new Error("Dibatalkan.")); return; }
-        if (char === "\\u007f" || char === "\\b") value = value.slice(0, -1);
+        if (char === "\r" || char === "\n") { finish(); return; }
+        if (char === "\u0003") { finish(new Error("Dibatalkan.")); return; }
+        if (char === "\u007f" || char === "\b") value = value.slice(0, -1);
         else if (char >= " ") value += char;
       }
     };
@@ -52,7 +49,7 @@ async function main() {
   const username = (await rl.question("Username: ")).trim().toLowerCase();
   rl.close();
   const password = await readHiddenPassword();
-  if (name.length < 2 || !/^\\S+@\\S+\\.\\S+$/.test(email) || username.length < 3 || password.length < 12) {
+  if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || username.length < 3 || password.length < 12) {
     throw new Error("Input tidak valid. Password minimal 12 karakter.");
   }
   const duplicate = await User.findOne({ $or: [{ email }, { username }] });

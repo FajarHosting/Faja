@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
-import { Payment, Order } from "@/models";
+import { Payment } from "@/models";
 import { requireAdmin } from "@/lib/security";
 export async function GET() {
  try {
