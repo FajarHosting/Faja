@@ -50,17 +50,25 @@ export async function POST(req: NextRequest) {
         const products = await Product.find({ _id: { $in: ids }, active: true }).session(session);
         if (products.length !== new Set(ids).size) throw new Error("PRODUCT_UNAVAILABLE");
 
-        const items: Array<{ product: mongoose.Types.ObjectId; name: string; unitPrice: number; quantity: number; lineTotal: number }> = [];
+        const items: Array<{ product: mongoose.Types.ObjectId; variantId?: string; variantName?: string; name: string; unitPrice: number; quantity: number; lineTotal: number }> = [];
         const inventoryIds: mongoose.Types.ObjectId[] = [];
         let subtotal = 0;
         for (const item of data.items) {
           const product = products.find(p => String(p._id) === item.productId);
           if (!product) throw new Error("PRODUCT_UNAVAILABLE");
-          const picked = await AccountInventory.find({ product: product._id, status: "AVAILABLE" }).sort({ createdAt: 1 }).limit(item.quantity).select("_id").session(session);
+          const variants = product.variants || [];
+          const variant = variants.length ? variants.find((v: { _id: mongoose.Types.ObjectId; name: string; price: number; active?: boolean }) => String(v._id) === item.variantId && v.active !== false) : null;
+          if (variants.length && !variant) throw new Error("VARIANT_UNAVAILABLE");
+          const variantId = variant ? String(variant._id) : "default";
+          const unitPrice = variant ? variant.price : product.price;
+          const inventoryQuery = variants.length
+            ? { product: product._id, variantId, status: "AVAILABLE" }
+            : { product: product._id, status: "AVAILABLE", $or: [{ variantId: "default" }, { variantId: { $exists: false } }] };
+          const picked = await AccountInventory.find(inventoryQuery).sort({ createdAt: 1 }).limit(item.quantity).select("_id").session(session);
           if (picked.length !== item.quantity) throw new Error("OUT_OF_STOCK");
           inventoryIds.push(...picked.map(x => x._id as mongoose.Types.ObjectId));
-          subtotal += product.price * item.quantity;
-          items.push({ product: product._id as mongoose.Types.ObjectId, name: product.name, unitPrice: product.price, quantity: item.quantity, lineTotal: product.price * item.quantity });
+          subtotal += unitPrice * item.quantity;
+          items.push({ product: product._id as mongoose.Types.ObjectId, variantId, variantName: variant?.name || "", name: product.name, unitPrice, quantity: item.quantity, lineTotal: unitPrice * item.quantity });
         }
 
         let workerId: mongoose.Types.ObjectId | undefined;
@@ -93,7 +101,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result, { status: 201 });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "";
-    const status = msg === "OUT_OF_STOCK" || msg === "PRODUCT_UNAVAILABLE" ? 409 : 500;
-    return NextResponse.json({ error: msg === "OUT_OF_STOCK" ? "Stok tidak mencukupi." : msg === "PRODUCT_UNAVAILABLE" ? "Produk tidak tersedia." : "Checkout gagal. Silakan coba kembali." }, { status });
+    const status = msg === "OUT_OF_STOCK" || msg === "PRODUCT_UNAVAILABLE" || msg === "VARIANT_UNAVAILABLE" ? 409 : 500;
+    return NextResponse.json({ error: msg === "OUT_OF_STOCK" ? "Stok tidak mencukupi." : msg === "PRODUCT_UNAVAILABLE" ? "Produk tidak tersedia." : msg === "VARIANT_UNAVAILABLE" ? "Varian produk tidak tersedia." : "Checkout gagal. Silakan coba kembali." }, { status });
   }
 }

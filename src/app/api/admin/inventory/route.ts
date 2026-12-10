@@ -5,7 +5,7 @@ import { connectDB } from "@/lib/db";
 import { AccountInventory,AuditLog,Product } from "@/models";
 import { requireAdmin } from "@/lib/security";
 import { z } from "zod";
-const schema=z.object({productId:z.string().regex(/^[a-f\d]{24}$/i),credentials:z.array(z.string().trim().min(3).max(2000)).min(1).max(100)});
+const schema=z.object({productId:z.string().regex(/^[a-f\d]{24}$/i),variantId:z.string().max(64).optional().default("default"),credentials:z.array(z.string().trim().min(3).max(2000)).min(1).max(100)});
 function encrypt(value:string) {
  const raw=process.env.ACCOUNT_ENCRYPTION_KEY;
  if(!raw) throw new Error("ACCOUNT_ENCRYPTION_KEY belum dikonfigurasi.");
@@ -16,8 +16,8 @@ function encrypt(value:string) {
 export async function POST(req:NextRequest) {
  try {
   const admin=await requireAdmin();const parsed=schema.safeParse(await req.json());if(!parsed.success)return NextResponse.json({error:"Data stok tidak valid."},{status:400});
-  await connectDB();if(!await Product.exists({_id:parsed.data.productId}))return NextResponse.json({error:"Produk tidak ditemukan."},{status:404});
-  const docs=parsed.data.credentials.map(c=>({product:parsed.data.productId,...encrypt(c),status:"AVAILABLE"}));
+  await connectDB();const product=await Product.findById(parsed.data.productId).select("variants").lean();if(!product)return NextResponse.json({error:"Produk tidak ditemukan."},{status:404});if(product.variants?.length&&!product.variants.some((v:{_id:unknown})=>String(v._id)===parsed.data.variantId))return NextResponse.json({error:"Varian tidak ditemukan pada produk ini."},{status:400});
+  const docs=parsed.data.credentials.map(c=>({product:parsed.data.productId,variantId:parsed.data.variantId,...encrypt(c),status:"AVAILABLE"}));
   await AccountInventory.insertMany(docs);
   await AuditLog.create({actor:admin._id,actorRole:"ADMIN",action:"INVENTORY_ADDED",targetType:"Product",targetId:parsed.data.productId,metadata:{quantity:docs.length}});
   return NextResponse.json({ok:true,added:docs.length},{status:201});

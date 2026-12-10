@@ -8,7 +8,9 @@ const UserSchema = new Schema({
   role: { type: String, enum: ["ADMIN", "WORKER"], required: true, default: "WORKER" },
   active: { type: Boolean, default: true }, withdrawalVersion: { type: Number, default: 0 }
 }, opts);
+const ProductVariantSchema = new Schema({ name: { type: String, required: true, trim: true }, duration: { type: String, default: "" }, price: { type: Number, required: true, min: 1 }, active: { type: Boolean, default: true } }, { _id: true });
 const ProductSchema = new Schema({
+  variants: { type: [ProductVariantSchema], default: [] },
   name: { type: String, required: true, trim: true },
   slug: { type: String, required: true, unique: true, index: true },
   category: { type: String, required: true },
@@ -21,6 +23,7 @@ const ProductSchema = new Schema({
 }, opts);
 const InventorySchema = new Schema({
   product: { type: Schema.Types.ObjectId, ref: "Product", required: true, index: true },
+  variantId: { type: String, default: "default", index: true },
   encryptedCredential: { type: String, required: true, select: false },
   iv: { type: String, required: true, select: false },
   authTag: { type: String, required: true, select: false },
@@ -33,7 +36,7 @@ const OrderSchema = new Schema({
   accessTokenHash: { type: String, required: true, select: false },
   customer: { name: { type: String, required: true }, email: { type: String, required: true }, whatsapp: String },
   deviceInfo: { type: String, maxlength: 500, default: "" },
-  items: [{ product: { type: Schema.Types.ObjectId, ref: "Product" }, name: String, unitPrice: Number, quantity: Number, lineTotal: Number }],
+  items: [{ product: { type: Schema.Types.ObjectId, ref: "Product" }, variantId: String, variantName: String, name: String, unitPrice: Number, quantity: Number, lineTotal: Number }],
   subtotal: { type: Number, required: true }, discount: { type: Number, default: 0 }, total: { type: Number, required: true },
   paymentMethod: { type: String, enum: ["QRIS","BANK_TRANSFER"], required: true },
   paymentStatus: { type: String, enum: ["WAITING_PAYMENT","PROOF_SUBMITTED","UNDER_REVIEW","PAID","REJECTED","EXPIRED","REFUNDED"], default: "WAITING_PAYMENT", index: true },

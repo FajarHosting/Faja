@@ -6,7 +6,7 @@ import { ArrowLeft, Clock, PackageCheck, RefreshCw, ShieldCheck } from "lucide-r
 type OrderData = {
   orderNo: string;
   customer?: { name?: string };
-  items: Array<{ name: string; quantity: number; lineTotal: number }>;
+  items: Array<{ name: string; variantName?: string; quantity: number; lineTotal: number }>;
   total: number;
   paymentStatus: string;
   orderStatus: string;
@@ -82,7 +82,7 @@ export default function TrackOrder({ params }: { params: Promise<{ orderNo: stri
             <div className="mt-5 flex items-center gap-2 text-xs text-slate-400"><ShieldCheck size={15}/> Pembayaran: {data.paymentStatus}</div>
             <div className="mt-4 flex items-center gap-2 text-xs text-slate-400"><Clock size={15}/> Dibuat: {new Date(data.createdAt).toLocaleString("id-ID")}</div>
             <div className="mt-5 space-y-3 border-t border-white/10 pt-4">
-              {data.items.map((item, index) => <div key={index} className="flex justify-between gap-4 text-xs"><span>{item.name} × {item.quantity}</span><b>Rp {Number(item.lineTotal).toLocaleString("id-ID")}</b></div>)}
+              {data.items.map((item, index) => <div key={index} className="flex justify-between gap-4 text-xs"><span>{item.name}{item.variantName ? ` · ${item.variantName}` : ""} × {item.quantity}</span><b>Rp {Number(item.lineTotal).toLocaleString("id-ID")}</b></div>)}
             </div>
             <p className="mt-5 border-t border-white/10 pt-4 text-right text-lg font-black">Rp {Number(data.total).toLocaleString("id-ID")}</p>
           </div>

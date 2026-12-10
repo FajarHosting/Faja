@@ -56,3 +56,13 @@ Paket ini telah diperiksa struktur ZIP-nya. Build Next.js belum dapat dijalankan
 - Portal pekerja mendapat navigasi cepat untuk dashboard, penarikan, dan pesanan referral.
 - Penyempurnaan CSS global untuk input mobile (mencegah auto-zoom iOS), fokus aksesibilitas, reduced-motion, dan safe-area.
 - Tidak ada perubahan pada skema database atau aturan pembayaran/stok pada pembaruan UI ini.
+
+
+## Product variants and storefront refresh (11 Desember 2026)
+- Produk baru dapat memiliki beberapa varian/paket, masing-masing dengan nama, durasi, dan harga sendiri.
+- Stok akun disimpan berdasarkan pasangan produk + varian. Checkout memvalidasi harga dan ketersediaan dari database, lalu hanya mereservasi stok varian yang dipilih.
+- Detail pesanan menyimpan nama varian dan harga saat checkout agar riwayat tetap konsisten meski harga katalog berubah.
+- Produk lama tanpa varian tetap didukung sebagai paket standar; stok lama tanpa variantId tetap dapat dipakai melalui fallback kompatibilitas.
+- Katalog menampilkan pilihan paket, harga, dan stok langsung pada kartu produk. Bila tidak ada gambar khusus, kartu menampilkan monogram brand otomatis dari nama produk (bukan logo merek resmi).
+- Halaman manajemen produk menyediakan form varian dinamis dan input stok per varian. Dashboard admin/pekerja mendapat penyegaran visual.
+- Jalankan typecheck/build dan uji checkout di staging sebelum production. Periksa data varian dan stok sebelum mengubah produk lama.
