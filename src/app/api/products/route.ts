@@ -10,7 +10,7 @@ export async function GET() {
     const products = await Product.find({ active: true })
       .sort({ featured: -1, sortOrder: 1, createdAt: -1 })
       .lean()
-      .exec() as CatalogProduct[];
+      .exec() as unknown as CatalogProduct[];
     const ids = products.map(p => p._id);
     const counts = await AccountInventory.aggregate([{ $match: { product: { $in: ids }, status: "AVAILABLE" } }, { $group: { _id: { product: "$product", variantId: "$variantId" }, count: { $sum: 1 } } }]);
     const stock = new Map(counts.map(c => [`${String(c._id.product)}:${c._id.variantId || "default"}`, c.count]));
