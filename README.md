@@ -25,7 +25,7 @@ npm run create-admin
 npm run dev
 ```
 
-Jangan commit `.env`, `.env.local`, atau secret apa pun. `.env.example` hanya template.
+Jangan commit `.env`, `.env.local`, atau secret apa pun. `.env.example` hanya template. File `.env` berisi konfigurasi/secrets koneksi aplikasi, bukan katalog atau isi produk website; data produk, stok, dan akun disimpan di MongoDB.
 
 ## Admin
 

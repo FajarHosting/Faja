@@ -1,8 +1,5 @@
 import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: {
-    "/*": ["./.env"]
-  },
   poweredByHeader: false,
   async headers() {
     return [{ source: "/(.*)", headers: [
