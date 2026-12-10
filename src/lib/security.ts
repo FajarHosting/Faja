@@ -14,6 +14,14 @@ export async function setAdminSession(userId: string) {
   (await cookies()).set(COOKIE, value, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires: new Date(exp) });
 }
 export async function clearAdminSession() { (await cookies()).delete(COOKIE); }
+type AdminSessionUser = {
+  _id: unknown;
+  name: string;
+  email: string;
+  username: string;
+  role: "ADMIN" | "WORKER";
+};
+
 export async function getAdmin() {
   const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return null;
@@ -23,7 +31,9 @@ export async function getAdmin() {
   const expected = Buffer.from(sign(payload), "hex"), actual = Buffer.from(sig, "hex");
   if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
   await connectDB();
-  const user = await User.findOne({ _id: id, role: "ADMIN", active: true }).select("_id name email username role").lean();
+  const user = (await User.findOne({ _id: id, role: "ADMIN", active: true })
+    .select("_id name email username role")
+    .lean()) as unknown as AdminSessionUser | null;
   return user ? { ...user, _id: String(user._id) } : null;
 }
 export async function requireAdmin() { const admin = await getAdmin(); if (!admin) throw new Error("UNAUTHORIZED"); return admin; }
