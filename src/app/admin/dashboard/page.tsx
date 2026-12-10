@@ -7,7 +7,7 @@ type DashboardStats = { revenue: number; orders: number; pendingPayments: number
 type DashboardData = { stats: DashboardStats; recent: DashboardOrder[] };
 type StatCard = [string, string | number, typeof Activity];
 
-const NAV_ITEMS = [["Overview", ChartNoAxesCombined, "/admin/dashboard"], ["Produk", Package, "/admin/products"], ["Pesanan", ShoppingCart, "/admin/payments"], ["Pembayaran", Wallet, "/admin/payments"], ["Stok", Box, "/admin/products"], ["Pekerja", UserCog, "/admin/workers"], ["Activity Logs", Activity, "/admin/dashboard"]] as const;
+const NAV_ITEMS = [["Overview", ChartNoAxesCombined, "/admin/dashboard"], ["Produk", Package, "/admin/products"], ["Pesanan", ShoppingCart, "/admin/payments"], ["Pembayaran", Wallet, "/admin/payments"], ["Stok", Box, "/admin/products"], ["Pekerja", UserCog, "/admin/workers"], ["Penarikan", Wallet, "/admin/withdrawals"], ["Activity Logs", Activity, "/admin/dashboard"]] as const;
 const money=(n:number)=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 export default function AdminDashboard(){
  const [data,setData]=useState<DashboardData|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(true);

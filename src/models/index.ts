@@ -6,7 +6,7 @@ const UserSchema = new Schema({
   username: { type: String, required: true, lowercase: true, unique: true, index: true },
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ["ADMIN", "WORKER"], required: true, default: "WORKER" },
-  active: { type: Boolean, default: true }
+  active: { type: Boolean, default: true }, withdrawalVersion: { type: Number, default: 0 }
 }, opts);
 const ProductSchema = new Schema({
   name: { type: String, required: true, trim: true },
@@ -57,7 +57,15 @@ const PaymentMethodSchema = new Schema({
 const AuditSchema = new Schema({ actor: Schema.Types.ObjectId, actorRole: String, action: { type: String, required: true }, targetType: String, targetId: String, metadata: Schema.Types.Mixed, ip: String }, opts);
 const CustomerSchema = new Schema({ email: { type: String, lowercase: true, index: true }, name: String, whatsapp: String, orderCount: { type: Number, default: 0 } }, opts);
 const ReferralSchema = new Schema({ code: { type: String, unique: true }, worker: { type: Schema.Types.ObjectId, ref: "User" }, active: { type: Boolean, default: true } }, opts);
-const CommissionSchema = new Schema({ order: { type: Schema.Types.ObjectId, unique: true }, worker: Schema.Types.ObjectId, amount: Number, status: String }, opts);
+const CommissionSchema = new Schema({ order: { type: Schema.Types.ObjectId, unique: true }, worker: { type: Schema.Types.ObjectId, ref: "User", index: true }, amount: { type: Number, required: true, min: 0 }, status: { type: String, enum: ["AVAILABLE", "EARNED", "VOID"], default: "AVAILABLE", index: true } }, opts);
+const WithdrawalSchema = new Schema({
+  worker: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  amount: { type: Number, required: true, min: 10000 },
+  method: { type: String, enum: ["BANK_TRANSFER", "DANA", "OVO", "GOPAY", "SHOPEEPAY"], required: true },
+  accountName: { type: String, required: true }, accountNumber: { type: String, required: true },
+  status: { type: String, enum: ["PENDING", "PROCESSING", "PAID", "REJECTED"], default: "PENDING", index: true },
+  reviewedBy: { type: Schema.Types.ObjectId, ref: "User" }, reviewedAt: Date, reviewNote: String
+}, opts);
 const StoreSettingsSchema = new Schema({ key: { type: String, unique: true }, value: Schema.Types.Mixed }, opts);
 export const User = models.User || model("User", UserSchema);
 export const Product = models.Product || model("Product", ProductSchema);
@@ -69,4 +77,5 @@ export const AuditLog = models.AuditLog || model("AuditLog", AuditSchema);
 export const Customer = models.Customer || model("Customer", CustomerSchema);
 export const Referral = models.Referral || model("Referral", ReferralSchema);
 export const CommissionLedger = models.CommissionLedger || model("CommissionLedger", CommissionSchema);
+export const Withdrawal = models.Withdrawal || model("Withdrawal", WithdrawalSchema);
 export const StoreSettings = models.StoreSettings || model("StoreSettings", StoreSettingsSchema);

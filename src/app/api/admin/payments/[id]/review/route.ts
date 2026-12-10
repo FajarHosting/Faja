@@ -21,6 +21,7 @@ export async function POST(req:NextRequest,ctx:{params:Promise<{id:string}>}) {
     order.paymentStatus=body.data.decision;
     if(body.data.decision==="PAID") {
       order.orderStatus="PROCESSING";
+
       const inventory=await AccountInventory.find({order:order._id,status:"RESERVED"}).session(session);
       if(inventory.length===0) {
         // Manual products may be delivered by admin; no credential allocation is assumed.
