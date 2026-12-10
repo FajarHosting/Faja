@@ -5,7 +5,10 @@ import { Order, Referral, CommissionLedger } from "@/models";
 export async function GET() {
   try {
     const worker = await requireWorker(); await connectDB();
-    const referral = await Referral.findOne({ worker: worker._id, active: true }).lean();
+    const referral = await Referral.findOne({ worker: worker._id, active: true })
+      .select("code")
+      .lean()
+      .exec() as { code?: string } | null;
     const [orders, paid, commissions, recent] = await Promise.all([
       Order.countDocuments({ worker: worker._id }),
       Order.countDocuments({ worker: worker._id, paymentStatus: "PAID" }),
